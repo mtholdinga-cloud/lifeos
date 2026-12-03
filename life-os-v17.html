@@ -897,8 +897,10 @@ body.big-tap input[type=checkbox],body.big-tap input[type=radio]{width:22px;heig
         <div class="card-title">🏋️ Sport-Tracker</div>
         <div class="section-hdr">💪 Liegestütze — 100 Reps</div>
         <div class="rep-grid" id="reps-lies"></div>
-        <div class="section-hdr">🤜 Unterarm-Squeezes — 100 Reps</div>
+        <div class="section-hdr">🤜 Unterarm-Squeezes links — 100 Reps</div>
         <div class="rep-grid" id="reps-unter"></div>
+        <div class="section-hdr">🤛 Unterarm-Squeezes rechts — 100 Reps</div>
+        <div class="rep-grid" id="reps-unterR"></div>
         <div class="section-hdr">🔝 Klimmzüge — 50 Reps</div>
         <div class="rep-grid" id="reps-klim"></div>
       </div>
@@ -1435,7 +1437,7 @@ function renderHeute(){
   document.getElementById('prog-pct').textContent=`${pct}%`;
   document.getElementById('prog-fill').style.width=pct+'%';
   // Mini sport
-  const sportDone=S.reps.lies.length+S.reps.unter.length+S.reps.klim.length;
+  const sportDone=S.reps.lies.length+S.reps.unter.length+(S.reps.unterR||[]).length+S.reps.klim.length;
   document.getElementById('mini-sport').textContent=sportDone?`${sportDone*10}Rep`:'—';
   // Mini fokus
   const fTasks=_getFokusTasks().filter(taskDueToday);
@@ -1500,8 +1502,8 @@ function renderFitness() {
   }).join('');
   let ziggiMsg = '<em>Noch nicht eingetragen</em>';
   if (ziggi) {
-    const diff = Date.now() - new Date(ziggi).getTime();
-    const mins = Math.floor(diff / 60000);
+    const diff = Date.now() - new Date(String(ziggi).replace(' ','T')).getTime();
+    const mins = Math.max(0, Math.floor(diff / 60000));
     const hrs = Math.floor(mins / 60);
     const days = Math.floor(hrs / 24);
     if (days > 0) ziggiMsg = days + 'd ' + (hrs%24) + 'h rauchfrei';
@@ -1542,7 +1544,7 @@ function renderFitness() {
     '</div>' +
     '<div class=\"card\"><div class=\"card-title\">🏋️ Sport-Tracker</div>' +
     '<div class=\"section-hdr\">💪 Liegestütze — 100 Reps</div><div class=\"rep-grid\" id=\"reps-lies\"></div>' +
-    '<div class=\"section-hdr\">🤜 Unterarm-Squeezes — 100 Reps</div><div class=\"rep-grid\" id=\"reps-unter\"></div>' +
+    '<div class=\"section-hdr\">🤜 Unterarm-Squeezes links — 100 Reps</div><div class=\"rep-grid\" id=\"reps-unter\"></div><div class=\"section-hdr\">🤛 Unterarm-Squeezes rechts — 100 Reps</div><div class=\"rep-grid\" id=\"reps-unterR\"></div>' +
     '<div class=\"section-hdr\">🔝 Klimmzüge — 50 Reps</div><div class=\"rep-grid\" id=\"reps-klim\"></div>' +
     '</div>' +
     '<div class=\"card\"><div class=\"card-title\">💊 Supplemente</div>' +
@@ -1560,6 +1562,7 @@ function renderFitness() {
   document.getElementById('kcal-direct').oninput = e => { S.fitness.kcalDay = _dateISO(); updateKcal(Math.max(0, Math.min(5500, +e.target.value || 0))); };
   renderReps(S.reps.lies, 'reps-lies', 10, 100);
   renderReps(S.reps.unter, 'reps-unter', 10, 100);
+  if(!Array.isArray(S.reps.unterR)) S.reps.unterR=[]; if(document.getElementById('reps-unterR')) renderReps(S.reps.unterR, 'reps-unterR', 10, 100);
   renderReps(S.reps.klim, 'reps-klim', 5, 50);
   const sg = document.getElementById('supp-grid'); sg.innerHTML = '';
   const icons = ['🌿','☀️','🔵','🐟','💪','🌱','🪨','🧬','⚡'];
@@ -2182,7 +2185,7 @@ let aiHistory=[];
 function getContext(){
   const morgenDone=_getMorgenTasks().filter(t=>t.status==='done').length;
   const focusDone=_getFokusTasks().filter(t=>t.status==='done').length;
-  const repsTotal=(S.reps.lies.length+S.reps.unter.length+S.reps.klim.length)*10;
+  const repsTotal=(S.reps.lies.length+S.reps.unter.length+(S.reps.unterR||[]).length+S.reps.klim.length)*10;
   const totalIncome=S.finanzen.income.reduce((a,i)=>a+i.amt,0);
   const totalExpense=S.finanzen.expense.reduce((a,i)=>a+i.amt,0);
   const investTotal=S.finanzen.investments.reduce((a,i)=>a+i.val,0);
@@ -2787,7 +2790,7 @@ function logWeight() {
   save(); renderFitness();
 }
 function setZiggi() {
-  S.fitness.ziggi = new Date().toISOString().substring(0,16).replace('T',' ');
+  S.fitness.ziggi = (function(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().substring(0,16).replace('T',' ');})();
   save(); renderFitness();
 }
 function setZiggiDate() {
@@ -3105,7 +3108,7 @@ function resetDailyFields() {
   if (!S.fitness) S.fitness = {};
   S.fitness.gewicht = ''; S.fitness.koerper = ''; S.fitness.kcal = 0; S.fitness.ziggi = '';
   S.fitness.ern = { morgens: '', mittags: '', abends: '' };
-  S.fitness.reps = { lies: [], unter: [], klim: [] };
+  S.fitness.reps = { lies: [], unter: [], unterR: [], klim: [] };
   S.fitness.suppDone = [];
   S.kcal = 0; S.ern = S.fitness.ern; S.reps = S.fitness.reps; S.suppDone = S.fitness.suppDone;
 }
@@ -3159,6 +3162,7 @@ function normalizeState(){
   if(!S.fitness.reps || typeof S.fitness.reps !== 'object') S.fitness.reps = {};
   if(!Array.isArray(S.fitness.reps.lies)) S.fitness.reps.lies = [];
   if(!Array.isArray(S.fitness.reps.unter)) S.fitness.reps.unter = [];
+  if(!Array.isArray(S.fitness.reps.unterR)) S.fitness.reps.unterR = [];
   if(!Array.isArray(S.fitness.reps.klim)) S.fitness.reps.klim = [];
   S.reps = S.fitness.reps;
   if(!Array.isArray(S.fitness.weights)) S.fitness.weights = [];
