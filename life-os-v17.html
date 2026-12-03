@@ -154,6 +154,60 @@ body{font-family:'Syne',sans-serif;background:var(--bg0);color:var(--t1);min-hei
 .del-btn{background:none;border:none;color:var(--acc3);cursor:pointer;font-size:16px;padding:4px 6px;border-radius:6px;transition:var(--trans);}
 .del-btn:hover{background:rgba(248,113,113,.15);}
 
+
+/* FINANZEN — Unterseiten & Kategorien */
+.fin-subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg0,var(--bg1));}
+.fin-subtabs::-webkit-scrollbar{display:none;}
+.fin-subtab{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--bg3);border-radius:20px;padding:9px 14px;font-size:13px;font-weight:700;color:var(--t2);cursor:pointer;font-family:inherit;min-height:40px;transition:var(--trans);white-space:nowrap;}
+.fin-subtab:hover{color:var(--t0);}
+.fin-subtab.active{background:var(--acc);border-color:var(--acc);color:#000;}
+.fin-subtab .fin-subtab-n{font-size:11px;opacity:.75;font-family:'DM Mono',monospace;}
+.fin-sec{display:none;}.fin-sec.active{display:block;}
+.fin-sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:4px;}
+.fin-sum-box{background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;}
+.fin-sum-box .l{font-size:11px;color:var(--t2);margin-bottom:2px;}
+.fin-sum-box .v{font-size:17px;font-weight:800;font-family:'DM Mono',monospace;color:var(--t0);}
+.fin-sum-box .v.pos{color:var(--acc);}.fin-sum-box .v.neg{color:var(--acc3);}
+.fin-bal-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bg3);font-size:14px;color:var(--t1);}
+.fin-bal-row:last-child{border-bottom:none;}
+.fin-bal-row b{font-family:'DM Mono',monospace;font-size:15px;}
+.fin-stack{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg3);margin:6px 0 12px;}
+.fin-stack span{display:block;height:100%;}
+.fin-cat-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--bg3);cursor:pointer;min-height:44px;border-radius:8px;}
+.fin-cat-row:last-child{border-bottom:none;}
+.fin-cat-row:hover{background:var(--bg2);}
+.fin-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.fin-cat-name{flex:1;font-size:14px;color:var(--t0);font-weight:600;}
+.fin-cat-name small{display:block;font-size:11px;color:var(--t2);font-weight:500;}
+.fin-cat-amt{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--t0);text-align:right;}
+.fin-cat-amt small{display:block;font-size:11px;color:var(--t2);font-weight:500;}
+.fin-grp{margin-top:12px;border:1px solid var(--bg3);border-left-width:4px;border-radius:10px;overflow:hidden;background:var(--bg1);}
+.fin-grp-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);cursor:pointer;min-height:44px;}
+.fin-grp-head .t{flex:1;font-size:14px;font-weight:800;color:var(--t0);}
+.fin-grp-head .t small{font-size:11px;color:var(--t2);font-weight:500;margin-left:4px;}
+.fin-grp-head .s{font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--acc3);}
+.fin-grp-head .c{font-size:11px;color:var(--t2);}
+.fin-grp-body{padding:0 12px;}
+.fin-grp.collapsed .fin-grp-body{display:none;}
+.fin-empty{color:var(--t2);font-size:13px;padding:10px 2px;}
+.fin-hint{font-size:12px;color:var(--t2);margin:6px 0 10px;line-height:1.45;}
+.fin-sec-title{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 4px;}
+select.add-expense-inp{appearance:auto;}
+.fin-grp .fin-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;grid-template-areas:"cb lbl del edit" "cb meta amt amt";column-gap:8px;row-gap:2px;align-items:center;padding:10px 0;}
+.fin-grp .fin-cb{grid-area:cb;}
+.fin-grp .fin-label{grid-area:lbl;min-width:0;overflow-wrap:anywhere;font-size:14px;}
+.fin-grp .fin-meta{grid-area:meta;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0;justify-content:flex-start;}
+.fin-grp .fin-meta .fin-turnus{margin-top:0;}
+.fin-grp .fin-amt{grid-area:amt;font-size:14px;white-space:nowrap;text-align:right;justify-self:end;}
+.fin-grp .del-btn{grid-area:del;}.fin-grp .edit-btn{grid-area:edit;}
+.fin-grp .edit-btn,.fin-grp .del-btn{padding:8px 4px;min-width:32px;}
+.fin-grp-body{padding:0 8px !important;}
+.fin-grp-head .t{min-width:0;overflow-wrap:anywhere;}
+.fin-grp-head .s{white-space:nowrap;}
+.fin-sum-box .v{white-space:nowrap;font-size:15px;}
+.fin-bal-row b{white-space:nowrap;font-size:14px;}
+.fin-cat-amt{white-space:nowrap;}
+
 /* PROJEKTE */
 .proj-card{background:var(--bg1);border:1px solid var(--bg3);border-radius:var(--r);padding:14px;margin-bottom:10px;}
 .proj-title{font-size:15px;font-weight:800;color:var(--t0);margin-bottom:10px;}
@@ -900,57 +954,112 @@ body.big-tap input[type=checkbox],body.big-tap input[type=radio]{width:22px;heig
 
     <!-- ===== FINANZEN ===== -->
     <div class="panel" id="panel-finanzen">
-      <div class="card">
-        <div class="card-title">💳 AKTUELL</div>
-        <div class="konto-grid" id="konto-grid"></div>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bg3);">
-          <div class="progress-label"><span style="font-size:13px;font-weight:700;color:var(--t1);">Gesamt</span><span class="balance-display" id="fin-balance" style="font-size:20px;"></span></div>
-        </div>
-        <div style="margin-top:10px;padding-top:12px;border-top:1px solid var(--bg3);">
-          <div class="progress-label"><span style="font-size:13px;font-weight:700;color:var(--t1);">🔴 Offene Zahlungen (bis Monatsende)</span><span class="balance-display" id="fin-open-total" style="font-size:18px;color:var(--acc3);"></span></div>
-          <div class="progress-label" style="margin-top:2px;"><span style="font-size:13px;font-weight:700;color:var(--t1);">Verfügbar danach</span><span class="balance-display" id="fin-available" style="font-size:18px;"></span></div>
-          <div id="fin-excluded-note" style="font-size:11px;color:var(--t2);margin-top:2px;"></div>
-          <div id="fin-open-list" style="margin-top:6px;"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title">📥 Einnahmen</div>
-        <div id="fin-income"></div>
-        <div class="add-expense-form" id="add-income-static" style="margin-top:10px;">
-          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">&#x2795; Neue Einnahme</div>
-          <div class="form-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
-            <input class="add-expense-inp" id="new-inc-label" placeholder="Bezeichnung (z.B. Gehalt)">
-            <input class="add-expense-inp" id="new-inc-amt" type="number" placeholder="Betrag" min="0" step="0.01" style="max-width:100px;">
-            <input class="add-expense-inp" id="new-inc-date" type="date" style="max-width:140px;">
-            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);white-space:nowrap;">
-              <input type="checkbox" id="new-inc-monthly" style="width:16px;height:16px;accent-color:var(--acc2);">&#x1F504; monatlich
-            </label>
+      <div class="fin-subtabs" id="fin-subtabs" role="tablist" aria-label="Finanzen Unterseiten"></div>
+
+      <!-- Unterseite: Übersicht -->
+      <div class="fin-sec" id="fin-sec-uebersicht">
+        <div class="card">
+          <div class="card-title">💳 AKTUELL</div>
+          <div class="konto-grid" id="konto-grid"></div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bg3);">
+            <div class="progress-label"><span style="font-size:13px;font-weight:700;color:var(--t1);">Gesamt</span><span class="balance-display" id="fin-balance" style="font-size:20px;"></span></div>
           </div>
-          <button class="add-btn" onclick="addIncome()" style="margin-top:8px;">&#x2795; Hinzufügen</button>
+          <div style="margin-top:10px;padding-top:12px;border-top:1px solid var(--bg3);">
+            <div class="progress-label"><span style="font-size:13px;font-weight:700;color:var(--t1);">🔴 Offene Zahlungen (bis Monatsende)</span><span class="balance-display" id="fin-open-total" style="font-size:18px;color:var(--acc3);"></span></div>
+            <div class="progress-label" style="margin-top:2px;"><span style="font-size:13px;font-weight:700;color:var(--t1);">Verfügbar danach</span><span class="balance-display" id="fin-available" style="font-size:18px;"></span></div>
+            <div id="fin-excluded-note" style="font-size:11px;color:var(--t2);margin-top:2px;"></div>
+            <div id="fin-open-list" style="margin-top:6px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📆 Monatsbilanz</div>
+          <div id="fin-month-balance"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🗂️ Ausgaben nach Kategorie</div>
+          <div class="fin-hint">Alle monatlichen Ausgaben (Fixkosten und Abos) pro Monat. Tippe auf eine Kategorie, um die Einträge zu sehen.</div>
+          <div id="fin-cat-overview"></div>
         </div>
       </div>
-      <div class="card">
-        <div class="card-title">📤 Ausgaben</div>
-        <div id="fin-expense"></div>
-        <div class="add-expense-form" id="add-expense-static" style="margin-top:10px;">
-          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">&#x2795; Neue Ausgabe</div>
+
+      <!-- Unterseite: Fixkosten -->
+      <div class="fin-sec" id="fin-sec-fix">
+        <div class="card">
+          <div class="card-title">📌 Fixkosten pro Monat</div>
+          <div class="fin-sum-grid" id="fin-fix-sum"></div>
+          <div class="expense-sort-bar" id="fin-sortbar" style="margin-top:10px;"></div>
+          <div id="fin-fix"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧾 Einmalige Ausgaben</div>
+          <div class="fin-hint">Ausgaben ohne „monatlich“, nach Kategorie sortiert.</div>
+          <div id="fin-once"></div>
+        </div>
+        <div class="card" id="fin-add-card-fix">
+          <div id="fin-add-slot-fix"></div>
+        </div>
+      </div>
+
+      <!-- Unterseite: Abos -->
+      <div class="fin-sec" id="fin-sec-abos">
+        <div class="card">
+          <div class="card-title">🔁 Abos</div>
+          <div class="fin-sum-grid" id="fin-abo-sum"></div>
+          <div class="fin-hint">Laufende Abos wie KI-Tools, Streaming oder Cloud. Alles mit der Kategorie „Abos“ erscheint hier, auch wenn es einmal im Jahr abgebucht wird.</div>
+          <div id="fin-abos"></div>
+        </div>
+        <div class="card" id="fin-add-card-abos">
+          <div id="fin-add-slot-abos"></div>
+        </div>
+      </div>
+
+      <!-- Unterseite: Einnahmen -->
+      <div class="fin-sec" id="fin-sec-einnahmen">
+        <div class="card">
+          <div class="card-title">📥 Einnahmen</div>
+          <div class="fin-sum-grid" id="fin-inc-sum"></div>
+          <div id="fin-income" style="margin-top:6px;"></div>
+          <div class="add-expense-form" id="add-income-static" style="margin-top:10px;">
+            <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">&#x2795; Neue Einnahme</div>
+            <div class="form-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
+              <input class="add-expense-inp" id="new-inc-label" placeholder="Bezeichnung (z.B. Gehalt)">
+              <input class="add-expense-inp" id="new-inc-amt" type="number" placeholder="Betrag" min="0" step="0.01" style="max-width:100px;">
+              <input class="add-expense-inp" id="new-inc-date" type="date" style="max-width:140px;">
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);white-space:nowrap;">
+                <input type="checkbox" id="new-inc-monthly" style="width:20px;height:20px;accent-color:var(--acc2);">&#x1F504; monatlich
+              </label>
+            </div>
+            <button class="add-btn" onclick="addIncome()" style="margin-top:8px;">&#x2795; Hinzufügen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unterseite: Anlagen -->
+      <div class="fin-sec" id="fin-sec-anlagen">
+        <div class="card">
+          <div class="card-title">📈 Investitionen</div>
+          <div id="fin-investments"></div>
+        </div>
+      </div>
+
+      <!-- Formular „Neue Ausgabe“ — wird je nach Unterseite (Fixkosten/Abos) eingehängt -->
+      <div style="display:none;">
+        <div class="add-expense-form" id="add-expense-static" style="margin-top:0;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;" id="new-exp-title">&#x2795; Neue Ausgabe</div>
           <div class="form-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
             <input class="add-expense-inp" id="new-exp-label" placeholder="Bezeichnung (z.B. Handy)">
             <input class="add-expense-inp" id="new-exp-amt" type="number" placeholder="Betrag" min="0" step="0.01" style="max-width:100px;">
             <input class="add-expense-inp" id="new-exp-date" type="date" style="max-width:140px;">
+          </div>
+          <div class="form-row" style="flex-wrap:wrap;gap:8px;align-items:center;">
+            <select class="add-expense-inp" id="new-exp-cat" aria-label="Kategorie"></select>
             <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);white-space:nowrap;">
-              <input type="checkbox" id="new-exp-monthly" style="width:16px;height:16px;accent-color:var(--acc2);">&#x1F504; monatlich
+              <input type="checkbox" id="new-exp-monthly" style="width:20px;height:20px;accent-color:var(--acc2);">&#x1F504; monatlich
             </label>
           </div>
-          <button class="add-btn" onclick="addExpense()" style="margin-top:8px;">&#x2795; Hinzufügen</button>
+          <button class="add-btn" onclick="addExpense()" style="margin-top:4px;">&#x2795; Hinzufügen</button>
         </div>
-        
-
-        </div><!-- /card Ausgaben -->
-    <div class="card">
-      <div class="card-title">📈 Investitionen</div>
-      <div id="fin-investments"></div>
-    </div>
+      </div>
     </div><!-- /panel-finanzen -->
     <!-- ===== MITSPIELER ===== -->
     <div class="panel" id="panel-mitspieler">
@@ -1619,7 +1728,180 @@ function _fmtDate(ds){if(!ds)return'—';const d=new Date(ds+'T00:00:00');if(isN
 function _rollMonthly(){const now=new Date();now.setHours(0,0,0,0);S.finanzen.expense.forEach(e=>{if(e.monthly&&e.dueDate){const d=new Date(e.dueDate+'T00:00:00');while(!isNaN(d)&&d<now){d.setMonth(d.getMonth()+1);e.dueDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');e.paid=false;}}});save();}
 function _getSortedExp(){const arr=[...S.finanzen.expense];if(_expSortMode==='date')return arr.sort((a,b)=>{const da=a.dueDate?new Date(a.dueDate):new Date('9999-12-31');const db=b.dueDate?new Date(b.dueDate):new Date('9999-12-31');return da-db;});if(_expSortMode==='amount-asc')return arr.sort((a,b)=>Math.abs(a.amt)-Math.abs(b.amt));if(_expSortMode==='amount-desc')return arr.sort((a,b)=>Math.abs(b.amt)-Math.abs(a.amt));return arr;}
 function _renderExpRow(item,container){const row=document.createElement('div');row.className='fin-row';const cb=document.createElement('div');cb.className='fin-cb'+(item.paid?' paid':'');cb.textContent=item.paid?'✓':'';cb.onclick=()=>{item.paid=!item.paid;save();renderFinanzen();};const lbl=document.createElement('div');lbl.className='fin-label'+(item.paid?' paid':'');lbl.textContent=item.label;const meta=document.createElement('div');meta.className='fin-meta';const dueEl=document.createElement('div');dueEl.className='fin-due';dueEl.textContent=item.dueDate?_fmtDate(item.dueDate):'—';meta.appendChild(dueEl);if(item.monthly){const tu=document.createElement('div');tu.className='fin-turnus';tu.textContent='🔄 monatlich';meta.appendChild(tu);}const amt=document.createElement('div');amt.className='fin-amt neg';amt.textContent=item.amt.toFixed(2)+'€';const edit=document.createElement('button');edit.className='edit-btn';edit.textContent='✏️';edit.onclick=()=>_openExpModal(item);const del=document.createElement('button');del.className='del-btn';del.textContent='🗑️';del.onclick=()=>{S.finanzen.expense=S.finanzen.expense.filter(x=>x.id!==item.id);save();renderFinanzen();};row.append(cb,lbl,meta,amt,del,edit);container.appendChild(row);}
-function _openExpModal(item){window._expModalItem=item;document.getElementById('modal-title').textContent='✏️ '+item.label+' bearbeiten';document.getElementById('modal-name').value=item.label;document.getElementById('modal-amt').value=Math.abs(item.amt);document.getElementById('modal-date').value=item.dueDate||'';let mr=document.getElementById('modal-monthly-row');if(!mr){mr=document.createElement('div');mr.id='modal-monthly-row';mr.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:10px;';mr.innerHTML='<label style="font-size:13px;color:var(--t1);flex:1;">🔄 Monatlich<\/label><input type="checkbox" id="modal-monthly" style="width:20px;height:20px;cursor:pointer;accent-color:var(--acc2);">';document.getElementById('modal-date').after(mr);}mr.style.display='flex';document.getElementById('modal-monthly').checked=!!item.monthly;document.getElementById('modal').classList.add('open');}
+function _openExpModal(item){window._expModalItem=item;document.getElementById('modal-title').textContent='✏️ '+item.label+' bearbeiten';document.getElementById('modal-name').value=item.label;document.getElementById('modal-amt').value=Math.abs(item.amt);document.getElementById('modal-date').value=item.dueDate||'';let mr=document.getElementById('modal-monthly-row');if(!mr){mr=document.createElement('div');mr.id='modal-monthly-row';mr.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:10px;';mr.innerHTML='<label style="font-size:13px;color:var(--t1);flex:1;">🔄 Monatlich<\/label><input type="checkbox" id="modal-monthly" style="width:20px;height:20px;cursor:pointer;accent-color:var(--acc2);">';document.getElementById('modal-date').after(mr);}mr.style.display='flex';document.getElementById('modal-monthly').checked=!!item.monthly;let cr=document.getElementById('modal-cat-row');if(!cr){cr=document.createElement('div');cr.id='modal-cat-row';cr.style.cssText='display:flex;align-items:center;gap:10px;margin-bottom:10px;';cr.innerHTML='<label for="modal-cat" style="font-size:13px;color:var(--t1);flex:0 0 auto;">Kategorie<\/label><select id="modal-cat" class="modal-input" style="flex:1;margin:0;"><\/select>';mr.after(cr);}const cs=document.getElementById('modal-cat');cs.innerHTML='';FIN_CATS.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.icon+' '+c.name;cs.appendChild(o);});cs.value=item.cat||_finGuessCat(item.label);cr.style.display='flex';document.getElementById('modal').classList.add('open');}
+// === FINANZEN: Kategorien & Unterseiten ===
+const FIN_CATS=[
+  {id:'wohnen',icon:'🏠',name:'Wohnen & Nebenkosten',color:'#60a5fa',re:/miete|nebenkost|strom|\bgas\b|heiz|wasser|internet|\bdsl\b|telekom|vodafone|\bo2\b|1&1|\b1und1\b|\bgez\b|rundfunk|m(ü|ue)ll|handy|mobilfunk|telefon|hausgeld|reparatur/i},
+  {id:'abos',icon:'🔁',name:'Abos',color:'#c084fc',re:/\babos?\b|netflix|spotify|disney|prime|youtube|google|claude|anthropic|chatgpt|openai|use\.?\s?ai|eleven|vidiq|higgsfield|crayo|opus|wispr|jotta|icloud|dropbox|apple|xbox|playstation|\bps\s?plus|dazn|\bsky\b|audible|canva|adobe|replit|github|notion|make\.com|capcut|artlist|midjourney|gemini|grok|subscription|premium|\bpro\b|streaming|cloud/i},
+  {id:'mobil',icon:'🚗',name:'Mobilität',color:'#fbbf24',re:/tank|benzin|diesel|\bauto\b|kfz|adac|bahn|deutschlandticket|ticket|parken|werkstatt|t(ü|u)v|\bbus\b|\buber\b|fahrrad|e-bike|ladestrom/i},
+  {id:'versich',icon:'🛡️',name:'Versicherungen',color:'#2dd4bf',re:/versicher|haftpflicht|hausrat|rechtsschutz|unfall|berufsunf/i},
+  {id:'lebensm',icon:'🛒',name:'Essen & Einkauf',color:'#4ade80',re:/lidl|aldi|rewe|edeka|kaufland|penny|netto|einkauf|essen|lebensmittel|\bdm\b|rossmann|b(ä|ae)cker|restaurant|lieferando|mcdonald|kaffee/i},
+  {id:'kredit',icon:'💳',name:'Kredite & Raten',color:'#f87171',re:/kredit|\brate\b|raten|ratepay|klarna|finanzier|darlehen|tilgung|schuld|inkasso|mahn|paypal|afterpay/i},
+  {id:'gesund',icon:'💪',name:'Gesundheit & Fitness',color:'#fb923c',re:/krankenkasse|arzt|apotheke|zahn|fitness|\bgym\b|studio|physio|supplement|protein|brille|optiker/i},
+  {id:'geschaeft',icon:'💼',name:'Geschäft (MT Holding)',color:'#38bdf8',re:/shopify|etsy|kleinanzeigen|domain|hosting|gewerbe|steuerberat|buchhalt|2\.?\s?hand|handsell|selbsthilfehof|tiktok|empty grind|\bmt\s?holding|\bshop\b/i},
+  {id:'sparen',icon:'🏦',name:'Sparen & Anlegen',color:'#a3e635',re:/\bspar|r(ü|ue)cklage|bauspar|invest|mintos|trade\s?republic|robinhood|n26/i},
+  {id:'sonst',icon:'📦',name:'Sonstiges',color:'#94a3b8',re:null}
+];
+// Reihenfolge, in der Stichwörter geprüft werden (spezifisch vor allgemein)
+const FIN_MATCH_ORDER=['kredit','versich','abos','geschaeft','gesund','mobil','lebensm','sparen','wohnen'];
+function _finCat(id){return FIN_CATS.find(c=>c.id===id)||FIN_CATS[FIN_CATS.length-1];}
+function _finGuessCat(label){
+  const t=String(label||'');
+  for(const id of FIN_MATCH_ORDER){const c=_finCat(id);if(c.re&&c.re.test(t))return id;}
+  return 'sonst';
+}
+function _finEnsureCats(){
+  let changed=false;
+  (S.finanzen.expense||[]).forEach(e=>{
+    if(!e.cat||!FIN_CATS.some(c=>c.id===e.cat)){e.cat=_finGuessCat(e.label);changed=true;}
+  });
+  if(changed)save();
+}
+function _eur(n){return (n||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';}
+let _finTab='uebersicht';
+try{const t=localStorage.getItem('lifeos-fintab');if(t)_finTab=t;}catch(e){}
+const FIN_TABS=[
+  {id:'uebersicht',icon:'📊',label:'Übersicht'},
+  {id:'fix',icon:'📌',label:'Fixkosten'},
+  {id:'abos',icon:'🔁',label:'Abos'},
+  {id:'einnahmen',icon:'📥',label:'Einnahmen'},
+  {id:'anlagen',icon:'📈',label:'Anlagen'}
+];
+const _finCollapsed={};
+function finTab(id,opts){
+  if(!FIN_TABS.some(t=>t.id===id))id='uebersicht';
+  _finTab=id;
+  try{localStorage.setItem('lifeos-fintab',id);}catch(e){}
+  _finPrepareAddForm(true);
+  _renderFinTabs();
+  if(!opts||!opts.noScroll){const p=document.getElementById('panel-finanzen');if(p&&p.scrollIntoView)try{p.scrollIntoView({block:'start'});}catch(e){}}
+}
+function _finIsAbo(e){return e.cat==='abos';}
+function _finIsFix(e){return !!e.monthly&&!_finIsAbo(e);}
+function _renderFinTabs(){
+  const bar=document.getElementById('fin-subtabs');if(!bar)return;
+  if(!FIN_TABS.some(t=>t.id===_finTab))_finTab='uebersicht';
+  const exp=S.finanzen.expense||[];
+  const counts={fix:exp.filter(_finIsFix).length,abos:exp.filter(_finIsAbo).length,einnahmen:(S.finanzen.income||[]).length,anlagen:(S.finanzen.investments||[]).length};
+  bar.innerHTML='';
+  FIN_TABS.forEach(t=>{
+    const b=document.createElement('button');b.type='button';b.className='fin-subtab'+(t.id===_finTab?' active':'');
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',t.id===_finTab?'true':'false');
+    b.innerHTML='<span>'+t.icon+'</span><span>'+t.label+'</span>'+(counts[t.id]!=null?'<span class="fin-subtab-n">'+counts[t.id]+'</span>':'');
+    b.onclick=()=>finTab(t.id,{noScroll:true});
+    bar.appendChild(b);
+  });
+  FIN_TABS.forEach(t=>{const sec=document.getElementById('fin-sec-'+t.id);if(sec)sec.classList.toggle('active',t.id===_finTab);});
+  _finPrepareAddForm(false);
+}
+// Das Formular „Neue Ausgabe“ gibt es nur einmal und wird in die aktive Unterseite (Fixkosten oder Abos) gehängt.
+function _finPrepareAddForm(resetDefaults){
+  const form=document.getElementById('add-expense-static');if(!form)return;
+  const slotId=_finTab==='abos'?'fin-add-slot-abos':(_finTab==='fix'?'fin-add-slot-fix':null);
+  const sel=document.getElementById('new-exp-cat');
+  if(sel&&!sel.options.length){
+    const o=document.createElement('option');o.value='auto';o.textContent='✨ Kategorie automatisch';sel.appendChild(o);
+    FIN_CATS.forEach(c=>{const x=document.createElement('option');x.value=c.id;x.textContent=c.icon+' '+c.name;sel.appendChild(x);});
+  }
+  if(slotId){
+    const slot=document.getElementById(slotId);
+    if(slot&&form.parentNode!==slot)slot.appendChild(form);
+    const ttl=document.getElementById('new-exp-title');
+    if(ttl)ttl.textContent=_finTab==='abos'?'➕ Neues Abo':'➕ Neue Ausgabe';
+    if(resetDefaults){
+      const mon=document.getElementById('new-exp-monthly');
+      if(sel)sel.value=_finTab==='abos'?'abos':'auto';
+      if(mon)mon.checked=true;
+    }
+  }
+}
+function _finGroups(list){
+  return FIN_CATS.map(c=>({cat:c,items:list.filter(e=>e.cat===c.id)})).filter(g=>g.items.length);
+}
+function _finRenderGroups(container,list,opts){
+  container.innerHTML='';
+  if(!list.length){const d=document.createElement('div');d.className='fin-empty';d.textContent=opts.empty;container.appendChild(d);return;}
+  const sorted=new Set(_getSortedExp().map(x=>x.id));
+  const order=_getSortedExp().filter(x=>list.some(l=>l.id===x.id));
+  _finGroups(order).forEach(g=>{
+    const key=(opts.key||'')+g.cat.id;
+    const wrap=document.createElement('div');wrap.className='fin-grp'+(_finCollapsed[key]?' collapsed':'');wrap.style.borderLeftColor=g.cat.color;
+    const sum=g.items.reduce((a,e)=>a+Math.abs(e.amt||0),0);
+    const head=document.createElement('div');head.className='fin-grp-head';head.setAttribute('role','button');head.setAttribute('tabindex','0');
+    head.innerHTML='<span>'+g.cat.icon+'</span><span class="t">'+escHtml(g.cat.name)+'<small>'+g.items.length+(g.items.length===1?' Eintrag':' Einträge')+'</small></span><span class="s">'+_eur(sum)+'</span><span class="c">'+(_finCollapsed[key]?'▸':'▾')+'</span>';
+    const toggle=()=>{_finCollapsed[key]=!_finCollapsed[key];_renderFinExpenses();};
+    head.onclick=toggle;head.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}};
+    const body=document.createElement('div');body.className='fin-grp-body';
+    g.items.forEach(item=>_renderExpRow(item,body));
+    wrap.append(head,body);container.appendChild(wrap);
+  });
+}
+function _renderFinExpenses(){
+  const exp=S.finanzen.expense||[];
+  // Sortierleiste (gilt für Fixkosten, Einmalig und Abos)
+  const sb=document.getElementById('fin-sortbar');
+  if(sb){sb.innerHTML='';
+    [{id:'entry',label:'📋 Eintragung'},{id:'date',label:'📅 Fälligkeit'},{id:'amount-asc',label:'💰 Betrag ↑'},{id:'amount-desc',label:'💰 Betrag ↓'}].forEach(s=>{
+      const b=document.createElement('button');b.className='sort-btn'+(_expSortMode===s.id?' active':'');b.textContent=s.label;b.onclick=()=>{_expSortMode=s.id;renderFinanzen();};sb.appendChild(b);});
+  }
+  const fix=exp.filter(_finIsFix);
+  const abos=exp.filter(_finIsAbo);
+  const once=exp.filter(e=>!e.monthly&&!_finIsAbo(e));
+  const sumAbs=l=>l.reduce((a,e)=>a+Math.abs(e.amt||0),0);
+  const aboMon=abos.filter(e=>e.monthly);
+  const fs=document.getElementById('fin-fix-sum');
+  if(fs)fs.innerHTML='<div class="fin-sum-box"><div class="l">Fixkosten pro Monat</div><div class="v neg">'+_eur(sumAbs(fix))+'</div></div>'
+    +'<div class="fin-sum-box"><div class="l">Pro Jahr</div><div class="v">'+_eur(sumAbs(fix)*12)+'</div></div>'
+    +'<div class="fin-sum-box" style="grid-column:1/-1;cursor:pointer;" onclick="finTab(\'abos\')"><div class="l">🔁 Abos kommen zusätzlich (eigene Unterseite)</div><div class="v">'+_eur(sumAbs(aboMon))+' / Monat</div></div>';
+  const as=document.getElementById('fin-abo-sum');
+  if(as)as.innerHTML='<div class="fin-sum-box"><div class="l">Abos pro Monat</div><div class="v neg">'+_eur(sumAbs(aboMon))+'</div></div>'
+    +'<div class="fin-sum-box"><div class="l">Ca. pro Jahr</div><div class="v">'+_eur(sumAbs(aboMon)*12+sumAbs(abos.filter(e=>!e.monthly)))+'</div></div>';
+  _finRenderGroups(document.getElementById('fin-fix'),fix,{key:'fix-',perMonth:true,empty:'Noch keine Fixkosten. Trage unten eine Ausgabe mit „monatlich“ ein.'});
+  _finRenderGroups(document.getElementById('fin-once'),once,{key:'once-',perMonth:false,empty:'Keine einmaligen Ausgaben.'});
+  _finRenderGroups(document.getElementById('fin-abos'),abos,{key:'abos-',perMonth:false,empty:'Noch keine Abos. Trage unten eines ein (Kategorie „Abos“ ist vorausgewählt).'});
+}
+function _renderFinCatOverview(){
+  const exp=(S.finanzen.expense||[]).filter(e=>e.monthly);
+  const total=exp.reduce((a,e)=>a+Math.abs(e.amt||0),0);
+  const box=document.getElementById('fin-cat-overview');
+  if(box){
+    box.innerHTML='';
+    const groups=_finGroups(exp).map(g=>({cat:g.cat,sum:g.items.reduce((a,e)=>a+Math.abs(e.amt||0),0),n:g.items.length})).sort((a,b)=>b.sum-a.sum);
+    if(!groups.length){box.innerHTML='<div class="fin-empty">Noch keine monatlichen Ausgaben.</div>';}
+    else{
+      const bar=document.createElement('div');bar.className='fin-stack';
+      groups.forEach(g=>{const s=document.createElement('span');s.style.width=(total?g.sum/total*100:0)+'%';s.style.background=g.cat.color;s.title=g.cat.name+' '+_eur(g.sum);bar.appendChild(s);});
+      box.appendChild(bar);
+      groups.forEach(g=>{
+        const row=document.createElement('div');row.className='fin-cat-row';row.setAttribute('role','button');row.setAttribute('tabindex','0');
+        const pct=total?Math.round(g.sum/total*100):0;
+        row.innerHTML='<span class="fin-dot" style="background:'+g.cat.color+'"></span><span class="fin-cat-name">'+g.cat.icon+' '+escHtml(g.cat.name)+'<small>'+g.n+(g.n===1?' Eintrag':' Einträge')+'</small></span><span class="fin-cat-amt">'+_eur(g.sum)+'<small>'+pct+' %</small></span>';
+        const go=()=>finTab(g.cat.id==='abos'?'abos':'fix');
+        row.onclick=go;row.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}};
+        box.appendChild(row);
+      });
+      const tot=document.createElement('div');tot.className='fin-bal-row';tot.innerHTML='<span>Summe pro Monat</span><b style="color:var(--acc3)">'+_eur(total)+'</b>';box.appendChild(tot);
+    }
+  }
+  const mb=document.getElementById('fin-month-balance');
+  if(mb){
+    const incM=(S.finanzen.income||[]).filter(i=>i.monthly).reduce((a,i)=>a+Math.abs(i.amt||0),0);
+    const fixM=(S.finanzen.expense||[]).filter(_finIsFix).reduce((a,e)=>a+Math.abs(e.amt||0),0);
+    const aboM=(S.finanzen.expense||[]).filter(e=>_finIsAbo(e)&&e.monthly).reduce((a,e)=>a+Math.abs(e.amt||0),0);
+    const rest=incM-fixM-aboM;
+    mb.innerHTML='<div class="fin-bal-row"><span>📥 Einnahmen (monatlich)</span><b style="color:var(--acc)">+'+_eur(incM)+'</b></div>'
+      +'<div class="fin-bal-row"><span>📌 Fixkosten</span><b style="color:var(--acc3)">−'+_eur(fixM)+'</b></div>'
+      +'<div class="fin-bal-row"><span>🔁 Abos</span><b style="color:var(--acc3)">−'+_eur(aboM)+'</b></div>'
+      +'<div class="fin-bal-row"><span><b style="font-family:inherit">Bleibt übrig</b></span><b style="color:'+(rest>=0?'var(--acc)':'var(--acc3)')+'">'+(rest>=0?'+':'−')+_eur(Math.abs(rest))+'</b></div>';
+  }
+}
+function _renderFinIncomeSum(){
+  const el=document.getElementById('fin-inc-sum');if(!el)return;
+  const inc=S.finanzen.income||[];
+  const mon=inc.filter(i=>i.monthly).reduce((a,i)=>a+Math.abs(i.amt||0),0);
+  const all=inc.reduce((a,i)=>a+Math.abs(i.amt||0),0);
+  el.innerHTML='<div class="fin-sum-box"><div class="l">Monatlich</div><div class="v pos">+'+_eur(mon)+'</div></div><div class="fin-sum-box"><div class="l">Alle Einträge</div><div class="v">+'+_eur(all)+'</div></div>';
+}
 function renderFinanzen(){
   const kg=document.getElementById('konto-grid');kg.innerHTML='';let total=0;let totalAvail=0;const excludedNames=[];
   S.finanzen.konten.forEach((k,idx)=>{
@@ -1642,11 +1924,11 @@ function renderFinanzen(){
   const exclNoteEl=document.getElementById('fin-excluded-note');
   if(exclNoteEl) exclNoteEl.textContent=excludedNames.length?('🚫 Nicht berücksichtigt (Budget): '+excludedNames.join(', ')):'';
   const inc=document.getElementById('fin-income');inc.innerHTML='';S.finanzen.income.forEach(item=>renderFinRow(item,inc,'income'));
-  const exp=document.getElementById('fin-expense');exp.innerHTML='';
-  const sb=document.createElement('div');sb.className='expense-sort-bar';
-  [{id:'entry',label:'📋 Eintragung'},{id:'date',label:'📅 Fälligkeit'},{id:'amount-asc',label:'💰 Betrag ↑'},{id:'amount-desc',label:'💰 Betrag ↓'}].forEach(s=>{const b=document.createElement('button');b.className='sort-btn'+(_expSortMode===s.id?' active':'');b.textContent=s.label;b.onclick=()=>{_expSortMode=s.id;renderFinanzen();};sb.appendChild(b);});
-  exp.appendChild(sb);
-  _getSortedExp().forEach(item=>_renderExpRow(item,exp));
+  _renderFinIncomeSum();
+  _finEnsureCats();
+  _renderFinExpenses();
+  _renderFinCatOverview();
+  _renderFinTabs();
   
   const inv=document.getElementById('fin-investments');inv.innerHTML='';
   S.finanzen.investments.forEach((item,idx)=>{
@@ -1672,7 +1954,7 @@ function openModal(item,type){
   document.getElementById('modal-amt').value=Math.abs(item.amt);
   document.getElementById('modal').classList.add('open');
 }
-function closeModal(){document.getElementById('modal').classList.remove('open');modalTarget=null;}
+function closeModal(){document.getElementById('modal').classList.remove('open');modalTarget=null;const _cr=document.getElementById('modal-cat-row');if(_cr)_cr.style.display='none';}
 function saveModal(){
   // Player modal
   if(window._playerModalActive){
@@ -1694,7 +1976,7 @@ function saveModal(){
     save();closeModal();renderPlayers();return;
   }
   // Expense modal
-  if(window._expModalItem){const item=window._expModalItem;item.label=document.getElementById('modal-name').value;item.amt=-Math.abs(parseFloat(document.getElementById('modal-amt').value)||0);item.dueDate=document.getElementById('modal-date')?.value||'';const mc=document.getElementById('modal-monthly');item.monthly=mc?mc.checked:false;window._expModalItem=null;save();closeModal();renderFinanzen();return;}
+  if(window._expModalItem){const item=window._expModalItem;item.label=document.getElementById('modal-name').value;item.amt=-Math.abs(parseFloat(document.getElementById('modal-amt').value)||0);item.dueDate=document.getElementById('modal-date')?.value||'';const mc=document.getElementById('modal-monthly');item.monthly=mc?mc.checked:false;const csel=document.getElementById('modal-cat');if(csel&&csel.value)item.cat=csel.value;window._expModalItem=null;save();closeModal();renderFinanzen();return;}
   // Default
   if(!modalTarget)return;modalTarget.label=document.getElementById('modal-name').value;const rawAmt=parseFloat(document.getElementById('modal-amt').value)||0;modalTarget.amt=modalType==='expense'?-Math.abs(rawAmt):Math.abs(rawAmt);save();closeModal();renderFinanzen();
 }
@@ -3087,7 +3369,7 @@ function _applyInboxAction(cmd){
         const amt = parseFloat(cmd.amt);
         if (!cmd.label || isNaN(amt) || amt <= 0) return { ok:false, error:'label oder amt ungültig' };
         if (!Array.isArray(S.finanzen[type])) S.finanzen[type] = [];
-        S.finanzen[type].push({ id: 'mt'+Date.now(), label: String(cmd.label).trim(), amt: type==='expense' ? -Math.abs(amt) : Math.abs(amt), paid:false, dueDate: cmd.dueDate||'', monthly: !!cmd.monthly });
+        S.finanzen[type].push({ id: 'mt'+Date.now(), label: String(cmd.label).trim(), amt: type==='expense' ? -Math.abs(amt) : Math.abs(amt), paid:false, dueDate: cmd.dueDate||'', monthly: !!cmd.monthly, cat: type==='expense' ? (cmd.cat && FIN_CATS.some(c=>c.id===cmd.cat) ? cmd.cat : _finGuessCat(cmd.label)) : undefined });
         return { ok:true };
       }
       case 'update_okr': {
@@ -3318,12 +3600,14 @@ function addExpense(){
   const newId='e'+(Date.now());
   const dueDate=document.getElementById('new-exp-date').value||'';
   const monthly=document.getElementById('new-exp-monthly').checked;
-  S.finanzen.expense.push({id:newId,label:label,amt:-Math.abs(amt),paid:false,dueDate:dueDate,monthly:monthly});
+  const _cs=document.getElementById('new-exp-cat');
+  const cat=(_cs&&_cs.value&&_cs.value!=='auto')?_cs.value:_finGuessCat(label);
+  S.finanzen.expense.push({id:newId,label:label,amt:-Math.abs(amt),paid:false,dueDate:dueDate,monthly:monthly,cat:cat});
   save();renderFinanzen();
   document.getElementById('new-exp-label').value='';
   document.getElementById('new-exp-amt').value='';
   document.getElementById('new-exp-date').value='';
-  document.getElementById('new-exp-monthly').checked=false;
+  document.getElementById('new-exp-monthly').checked=true;
   showToast('✅ Ausgabe hinzugefügt!');
 }
 function addIncome(){
