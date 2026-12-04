@@ -1743,10 +1743,14 @@ const FIN_CATS=[
   {id:'gesund',icon:'💪',name:'Gesundheit & Fitness',color:'#fb923c',re:/krankenkasse|arzt|apotheke|zahn|fitness|\bgym\b|studio|physio|supplement|protein|brille|optiker/i},
   {id:'geschaeft',icon:'💼',name:'Geschäft (MT Holding)',color:'#38bdf8',re:/shopify|etsy|kleinanzeigen|domain|hosting|gewerbe|steuerberat|buchhalt|2\.?\s?hand|handsell|selbsthilfehof|tiktok|empty grind|\bmt\s?holding|\bshop\b/i},
   {id:'sparen',icon:'🏦',name:'Sparen & Anlegen',color:'#a3e635',re:/\bspar|r(ü|ue)cklage|bauspar|invest|mintos|trade\s?republic|robinhood|n26/i},
+  {id:'familie',icon:'👨‍👩‍👧',name:'Familie',color:'#f472b6',re:/familie|unterhalt|urlaub|reise|ausflug|geburtstag|hochzeit|familienkasse/i},
+  {id:'kinder',icon:'🧒',name:'Kinder',color:'#facc15',re:/kinder|\bkind\b|kita|schul|spielzeug|windel|logan|taschengeld|lego|babysitt/i},
+  {id:'forderung',icon:'📥',name:'Forderungen aus Lieferung und Leistung',color:'#34d399',re:null},
+  {id:'verbindl',icon:'📤',name:'Verbindlichkeiten aus Lieferung und Leistung',color:'#fb7185',re:null},
   {id:'sonst',icon:'📦',name:'Sonstiges',color:'#94a3b8',re:null}
 ];
 // Reihenfolge, in der Stichwörter geprüft werden (spezifisch vor allgemein)
-const FIN_MATCH_ORDER=['kredit','versich','abos','geschaeft','gesund','mobil','lebensm','sparen','wohnen'];
+const FIN_MATCH_ORDER=['kredit','versich','abos','geschaeft','gesund','mobil','lebensm','sparen','kinder','familie','wohnen'];
 function _finCat(id){return FIN_CATS.find(c=>c.id===id)||FIN_CATS[FIN_CATS.length-1];}
 function _finGuessCat(label){
   const t=String(label||'');
