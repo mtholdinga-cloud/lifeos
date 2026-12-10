@@ -5689,6 +5689,9 @@ window.shImport=async function(ev){
   .pr-chart{padding:10px 8px 6px 4px;}
   .pr-brow{grid-template-columns:96px 30px 1fr;}
 }
+.pr-synl{display:inline-block;margin-top:6px;background:var(--bg2);border:1px solid var(--bg3);border-radius:8px;color:var(--acc);font:inherit;font-size:11px;font-family:'DM Mono',monospace;padding:4px 9px;cursor:pointer;min-height:28px;}
+.pr-synl.off{color:var(--t2);}
+.pr-synl.bad{color:var(--acc3);border-color:var(--acc3);}
 </style>
 <script id="prio-script">
 // ===== Life OS Beta: Tab "Prioritäten" (Eisenhower-Diagramm) =====
@@ -5861,7 +5864,7 @@ window.shImport=async function(ev){
     normalize();
     var all = tasks(), view = window._prView || 'chart';
     var open = all.filter(function(t){ return !isDone(t); }), done = all.filter(isDone).sort(cmpDue);
-    var h = '<div class="pr-head"><div><div class="pr-h1">Prioritäten-Cockpit</div><div class="pr-h2">Eisenhower-Zeitmanagement · Aufgaben nach Dringlichkeit und Wichtigkeit steuern</div></div>' +
+    var h = '<div class="pr-head"><div><div class="pr-h1">Prioritäten-Cockpit</div><div class="pr-h2">Eisenhower-Zeitmanagement · Aufgaben nach Dringlichkeit und Wichtigkeit steuern</div>' + syncLine() + '</div>' +
       '<div class="pr-tools"><div class="pr-seg">' + [['chart', 'Diagramm'], ['matrix', 'Quadranten'], ['table', 'Tabelle']].map(function(v){ return '<button class="' + (view === v[0] ? 'on' : '') + '" data-pr="view" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' +
       '<button class="pr-btn" data-pr="new" data-q="0">+ Aufgabe</button></div></div>';
     h += kpis();
@@ -5980,7 +5983,7 @@ window.shImport=async function(ev){
   }
   function closeModal(){ var m = $('pr-modal'); if (m) m.remove(); }
   function find(id){ var l = tasks(); for (var k = 0; k < l.length; k++) if (l[k].id === id) return l[k]; return null; }
-  function persist(){ try { save(); } catch(e) {} render(); }
+  function persist(){ try { save(); } catch(e) {} render(); scheduleSync(3500); }
   function saveForm(id, isNew){
     var title = $('pr-f-title').value.trim();
     if (!title){ $('pr-f-title').focus(); $('pr-f-title').classList.add('err'); return; }
@@ -6018,9 +6021,13 @@ window.shImport=async function(ev){
     if (a === 'view'){ window._prView = el.dataset.v; render(); return; }
     if (a === 'cancel'){ closeModal(); return; }
     if (a === 'save'){ saveForm(id, el.dataset.new === '1'); return; }
-    if (a === 'del'){ t = find(id); if (t && confirm('„' + t.title + '“ löschen?')){ P().tasks = tasks().filter(function(x){ return x.id !== id; }); window._prSel = null; closeModal(); persist(); } return; }
+    if (a === 'del'){ t = find(id); if (t && confirm('„' + t.title + '“ löschen?')){ tomb(id); P().tasks = tasks().filter(function(x){ return x.id !== id; }); window._prSel = null; closeModal(); persist(); } return; }
     if (a === 'seed'){ seed(); return; }
-    if (a === 'purge'){ if (confirm('Alle erledigten Aufgaben endgültig entfernen?')){ P().tasks = tasks().filter(function(x){ return !isDone(x); }); persist(); } return; }
+    if (a === 'sync'){ syncModal(); return; }
+    if (a === 'syncnow'){ doSync(true); return; }
+    if (a === 'syncsave'){ syncSave(); return; }
+    if (a === 'syncoff'){ syncOff(); return; }
+    if (a === 'purge'){ if (confirm('Alle erledigten Aufgaben endgültig entfernen?')){ tasks().filter(isDone).forEach(function(x){ tomb(x.id); }); P().tasks = tasks().filter(function(x){ return !isDone(x); }); persist(); } return; }
   });
   document.addEventListener('change', function(e){
     var s = e.target; if (!s || !s.dataset || !s.dataset.prSt) return;
@@ -6036,6 +6043,83 @@ window.shImport=async function(ev){
     if (e.key === 'Escape') closeModal();
     if (e.key === 'Enter' && e.target && e.target.id === 'pr-f-title'){ var b = document.querySelector('#pr-modal [data-pr="save"]'); if (b) b.click(); }
   });
+
+
+  // ---------- Abgleich mit dem Google Sheet (über ein Skript im Sheet, siehe prio-sync/Code.gs) ----------
+  var SYNC = { busy: false, timer: null, msg: '', err: false };
+  function cfg(){ var p = P(); if (!p.sync || typeof p.sync !== 'object') p.sync = {}; return p.sync; }
+  function syncOn(){ var c = cfg(); return !!(c.url && c.token); }
+  function tomb(id){ var p = P(); if (!Array.isArray(p.deleted)) p.deleted = []; p.deleted.push({ id: id, at: nowIso() }); }
+  function tombIds(){ var o = {}, lim = Date.now() - 30 * 86400000, keep = []; (P().deleted || []).forEach(function(d){ if (d && d.id && Date.parse(d.at) > lim){ o[d.id] = 1; keep.push(d); } }); if (P().deleted && keep.length !== P().deleted.length) P().deleted = keep; return o; }
+  function sec(iso){ var t = Date.parse(iso); return isNaN(t) ? 0 : Math.floor(t / 1000); }
+  function same(a, b){ return String(a.title) === String(b.title) && (a.owner || '') === (b.owner || '') && (a.due || '') === (b.due || '') && +a.u === +b.u && +a.w === +b.w && a.status === b.status; }
+  function slim(t){ return { id: t.id, title: t.title, owner: t.owner || '', due: t.due || '', u: sc(t, 'u'), w: sc(t, 'w'), status: t.status, updated: t.updated || nowIso() }; }
+  function applyRemote(t, s){
+    t.title = String(s.title || '').trim() || t.title || '(ohne Titel)'; t.owner = normOwner(s.owner); t.due = /^\d{4}-\d{2}-\d{2}$/.test(s.due || '') ? s.due : '';
+    t.u = Math.min(10, Math.max(1, Math.round((+s.u || 5) * 2) / 2)); t.w = Math.min(10, Math.max(1, Math.round((+s.w || 5) * 2) / 2));
+    t.urgent = t.u > SPLIT; t.important = t.w > SPLIT; t.status = STATUS.indexOf(s.status) >= 0 ? s.status : 'Offen'; t.updated = s.updated || nowIso();
+  }
+  function stamp(d){ d = d || new Date(); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function syncLine(){
+    var c = cfg(), h;
+    if (!syncOn()) h = '<button class="pr-synl off" data-pr="sync">Google Sheet: nicht verbunden · Einrichten</button>';
+    else h = '<button class="pr-synl' + (SYNC.err ? ' bad' : '') + '" data-pr="sync">Google Sheet: ' + esc(SYNC.msg || (c.last ? 'zuletzt ' + stamp(new Date(c.last)) : 'verbunden')) + '</button>';
+    return h;
+  }
+  function setStat(msg, err){
+    SYNC.msg = msg; SYNC.err = !!err;
+    var a = document.querySelector('.pr-synl'); if (a) { a.outerHTML = syncLine(); }
+  }
+  function scheduleSync(ms){ if (!syncOn()) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(function(){ doSync(false); }, ms || 3000); }
+  async function doSync(manual){
+    if (SYNC.busy || !syncOn() || typeof S === 'undefined' || !S) return;
+    SYNC.busy = true; var c = cfg(); setStat('gleicht ab …');
+    try {
+      var url = c.url + (c.url.indexOf('?') > 0 ? '&' : '?') + 'token=' + encodeURIComponent(c.token) + '&t=' + Date.now();
+      var r = await fetch(url, { cache: 'no-store' }); var j = await r.json();
+      if (!j || !j.ok) throw new Error(j && j.error === 'token' ? 'Passwort stimmt nicht' : ((j && j.error) || 'Antwort ungültig'));
+      var remote = j.tasks || [], rm = {}, lm = {}, tb = tombIds(), changed = false, push = [], local = tasks();
+      remote.forEach(function(s){ rm[s.id] = s; }); local.forEach(function(l){ lm[l.id] = l; });
+      remote.forEach(function(s){
+        if (tb[s.id]) return;
+        var l = lm[s.id];
+        if (!l){ var t = { id: s.id }; applyRemote(t, s); local.push(t); changed = true; return; }
+        if (same(l, s)) return;
+        if (sec(s.updated) > sec(l.updated)){ applyRemote(l, s); changed = true; } else push.push(l);
+      });
+      local.forEach(function(l){ if (!rm[l.id] && !tb[l.id]) push.push(l); });
+      var dels = Object.keys(tb).filter(function(id){ return rm[id]; });
+      if (push.length || dels.length){
+        var r2 = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: c.token, tasks: push.map(slim), deleted: dels }) });
+        var j2 = await r2.json(); if (!j2 || !j2.ok) throw new Error((j2 && j2.error) || 'Schreiben fehlgeschlagen');
+      }
+      c.last = nowIso(); c.lastInfo = { in: remote.length, out: push.length };
+      try { save(); } catch(e) {}
+      setStat('abgeglichen ' + stamp() + ' · ' + (changed ? 'aus Sheet übernommen' : 'aktuell'), false);
+      if (changed){ var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); }
+    } catch (e) {
+      setStat('Fehler: ' + (e && e.message ? e.message : e), true);
+    } finally { SYNC.busy = false; }
+  }
+  function syncModal(){
+    closeModal(); var c = cfg();
+    var o = document.createElement('div'); o.id = 'pr-modal'; o.className = 'pr-ov';
+    o.innerHTML = '<div class="pr-mod" role="dialog" aria-label="Abgleich"><div class="pr-mh">Abgleich mit Google Sheet</div>' +
+      '<div class="pr-helpb"><p>Das Skript im Sheet (Datei <b>Code.gs</b>) liefert die Aufgaben als Web-App. Hier trägst du die Adresse der Web-App und dein Passwort ein, das du im Skript bei <b>TOKEN</b> gesetzt hast. Das Passwort wird nur in deinen Life-OS-Daten gespeichert, nicht im öffentlichen Code.</p></div>' +
+      '<label>Web-App-Adresse<input id="pr-s-url" type="text" value="' + esc(c.url || '') + '" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>' +
+      '<label>Passwort (TOKEN im Skript)<input id="pr-s-tok" type="password" value="' + esc(c.token || '') + '" autocomplete="off"></label>' +
+      '<div class="pr-mb">' + (syncOn() ? '<button class="pr-btn danger" data-pr="syncoff">Trennen</button>' : '') + '<span style="flex:1"></span><button class="pr-btn alt" data-pr="cancel">Schließen</button>' + (syncOn() ? '<button class="pr-btn alt" data-pr="syncnow">Jetzt abgleichen</button>' : '') + '<button class="pr-btn" data-pr="syncsave">Verbinden</button></div></div>';
+    document.body.appendChild(o);
+  }
+  function syncSave(){
+    var u = ($('pr-s-url').value || '').trim(), t = ($('pr-s-tok').value || '').trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)){ alert('Die Adresse muss mit https://script.google.com/macros/s/ beginnen und auf /exec enden.'); return; }
+    if (t.length < 6){ alert('Bitte das Passwort aus dem Skript eintragen (mindestens 6 Zeichen).'); return; }
+    var c = cfg(); c.url = u; c.token = t; closeModal(); try { save(); } catch(e) {} render(); doSync(true);
+  }
+  function syncOff(){ if (!confirm('Verbindung zum Google Sheet trennen? Die Aufgaben in Life OS bleiben erhalten.')) return; var c = cfg(); delete c.url; delete c.token; delete c.last; closeModal(); try { save(); } catch(e) {} render(); }
+  setInterval(function(){ if (!document.hidden && syncOn() && !$('pr-modal')) doSync(false); }, 5 * 60 * 1000);
+  setTimeout(function(){ if (syncOn()) doSync(false); }, 6000);
 
   // ---------- Einbau: Navigation, Panel, renderPanel ----------
   function mount(){
@@ -6064,7 +6148,7 @@ window.shImport=async function(ev){
   function init(){ mount(); var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   setTimeout(init, 1500);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden){ var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); } });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden){ scheduleSync(1500); var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); } });
   window.renderPrio = render;
 })();
 </script>
