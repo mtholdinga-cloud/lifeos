@@ -5541,108 +5541,228 @@ window.shImport=async function(ev){
 })();
 </script>
       <style id="prio-style">
-/* ===== Life OS Beta: Prioritäten (Eisenhower) ===== */
-#panel-prio{--q1:var(--acc3);--q2:var(--acc);--q3:var(--acc1);--q4:var(--t2);}
+/* ===== Life OS Beta: Prioritäten (Eisenhower-Diagramm) ===== */
+#panel-prio{--q1:#ef4444;--q2:#f97316;--q3:#eab308;--q4:#22c55e;}
 .pr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
 .pr-h1{font-size:20px;font-weight:700;color:var(--t0);}
 .pr-h2{font-size:12px;color:var(--t2);margin-top:2px;}
-.pr-tools{display:flex;gap:8px;align-items:center;}
+.pr-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .pr-seg{display:flex;background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:2px;}
-.pr-seg button{background:none;border:none;color:var(--t2);font:inherit;font-size:12px;padding:7px 12px;border-radius:8px;cursor:pointer;min-height:34px;}
+.pr-seg button{background:none;border:none;color:var(--t2);font:inherit;font-size:12px;padding:7px 11px;border-radius:8px;cursor:pointer;min-height:34px;}
 .pr-seg button.on{background:var(--acc);color:#000;font-weight:700;}
 .pr-btn{background:var(--acc);color:#000;border:none;border-radius:10px;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer;min-height:38px;}
 .pr-btn.alt{background:var(--bg2);color:var(--t1);border:1px solid var(--bg3);font-weight:600;}
 .pr-btn.danger{background:transparent;color:var(--acc3);border:1px solid var(--acc3);font-weight:600;}
+/* Kennzahlen */
 .pr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
-.pr-k{background:var(--bg1);border:1px solid var(--bg3);border-radius:12px;padding:10px 8px;text-align:center;}
-.pr-kv{font-family:'DM Mono',monospace;font-size:20px;font-weight:600;color:var(--t0);}
-.pr-kv.bad{color:var(--acc3);}
-.pr-kl{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--t2);margin-top:2px;}
-.pr-axes{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--t2);text-align:center;margin-bottom:4px;}
-.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.pr-box{background:var(--bg1);border:1px solid var(--bg3);border-top:3px solid var(--qc,var(--bg3));border-radius:12px;padding:10px;min-width:0;}
-.pr-box.q1{--qc:var(--q1);}.pr-box.q2{--qc:var(--q2);}.pr-box.q3{--qc:var(--q3);}.pr-box.q4{--qc:var(--q4);}
-.pr-bh{display:flex;align-items:center;justify-content:space-between;gap:6px;}
-.pr-qn{font-family:'DM Mono',monospace;font-weight:700;color:var(--qc);}
-.pr-qname{font-size:14px;font-weight:700;color:var(--t0);}
-.pr-cnt{font-family:'DM Mono',monospace;font-size:12px;color:var(--t2);background:var(--bg2);border-radius:10px;padding:1px 8px;}
-.pr-sub{font-size:11px;color:var(--t2);margin:2px 0 8px;}
+.pr-k{background:var(--bg1);border:1px solid var(--bg3);border-top:3px solid var(--kc);border-radius:12px;padding:10px 12px;}
+.pr-k.k1{--kc:var(--acc2);}.pr-k.k2{--kc:var(--acc);}.pr-k.k3{--kc:var(--q1);}.pr-k.k4{--kc:var(--q3);}
+.pr-kl{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--t2);font-weight:700;}
+.pr-kv{font-family:'DM Mono',monospace;font-size:26px;font-weight:600;color:var(--kc);line-height:1.15;margin-top:2px;}
+.pr-ks{font-size:11px;color:var(--t2);}
+/* Layout */
+.pr-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start;}
+.pr-sh{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--t2);font-weight:700;margin-bottom:8px;}
+.pr-hint{font-size:11px;color:var(--t2);margin-top:8px;}
+/* Diagramm */
+.pr-chart{display:flex;gap:6px;background:var(--bg1);border:1px solid var(--bg3);border-radius:14px;padding:12px 12px 8px 8px;}
+.pr-ylab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:22px;flex-shrink:0;padding-bottom:30px;}
+.pr-ylab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--t2);font-weight:700;}
+.pr-arr-up,.pr-arr-r{display:block;width:0;height:0;}
+.pr-arr-up{border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid var(--t2);order:-1;}
+.pr-arr-r{border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--t2);}
+.pr-plotwrap{flex:1;min-width:0;}
+.pr-plot{position:relative;width:100%;aspect-ratio:1.12/1;margin-left:18px;width:calc(100% - 18px);border-left:2px solid var(--t2);border-bottom:2px solid var(--t2);background:
+ linear-gradient(to right,rgba(128,128,128,.13) 1px,transparent 1px) 0 0/calc(100%/9) 100%,
+ linear-gradient(to top,rgba(128,128,128,.13) 1px,transparent 1px) 0 0/100% calc(100%/9);touch-action:none;user-select:none;-webkit-user-select:none;}
+.pr-zone{position:absolute;width:50%;height:50%;pointer-events:none;}
+.pr-zone.tl{left:0;top:0;}.pr-zone.tr{right:0;top:0;}.pr-zone.bl{left:0;bottom:0;}.pr-zone.br{right:0;bottom:0;}
+.pr-zone.q1{--zc:239,68,68;}.pr-zone.q2{--zc:249,115,22;}.pr-zone.q3{--zc:234,179,8;}.pr-zone.q4{--zc:34,197,94;}
+.pr-zone{background:linear-gradient(45deg,rgba(var(--zc),.10),rgba(var(--zc),.36));}
+.pr-zone.q4{background:linear-gradient(45deg,rgba(var(--zc),.08),rgba(var(--zc),.24));}
+.pr-zl{position:absolute;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:rgb(var(--zc));opacity:.95;padding:5px 7px;}
+.pr-zone.tl .pr-zl{left:0;top:0;}.pr-zone.tr .pr-zl{right:0;top:0;}.pr-zone.bl .pr-zl{left:0;bottom:0;}.pr-zone.br .pr-zl{right:0;bottom:0;}
+.pr-tx,.pr-ty{position:absolute;font-size:10px;font-family:'DM Mono',monospace;color:var(--t2);pointer-events:none;}
+.pr-tx{top:100%;transform:translateX(-50%);margin-top:4px;}
+.pr-ty{right:100%;transform:translateY(50%);margin-right:6px;}
+.pr-xlab{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px 0 0 18px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--t2);font-weight:700;}
+.pr-dot{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;font-family:'DM Mono',monospace;color:#fff;cursor:grab;border:2px solid var(--bg1);box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:2;transition:transform .12s;touch-action:none;}
+.pr-dot.q1{background:var(--q1);}.pr-dot.q2{background:var(--q2);}.pr-dot.q3{background:var(--q3);color:#241a00;}.pr-dot.q4{background:var(--q4);color:#04210f;}
+.pr-dot.late{box-shadow:0 0 0 3px var(--bg1),0 0 0 5px #fff;}
+.pr-dot.late::after{content:'!';position:absolute;right:-7px;top:-9px;width:14px;height:14px;border-radius:50%;background:#111;color:#fff;font-size:10px;display:grid;place-items:center;border:1px solid #fff;}
+.pr-dot.hl,.pr-dot.sel{transform:scale(1.35);z-index:5;box-shadow:0 0 0 3px var(--t0),0 3px 8px rgba(0,0,0,.45);}
+.pr-dot.drag{cursor:grabbing;transform:scale(1.45);z-index:9;transition:none;}
+@media (max-width:640px){.pr-dot{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:11px;}}
+.pr-call{background:var(--bg1);border:1px solid var(--bg3);border-left:4px solid var(--cc);border-radius:12px;padding:10px 12px;margin-top:10px;}
+.pr-call.q1{--cc:var(--q1);}.pr-call.q2{--cc:var(--q2);}.pr-call.q3{--cc:var(--q3);}.pr-call.q4{--cc:var(--q4);}
+.pr-call-t{font-size:15px;font-weight:600;color:var(--t0);}
+.pr-call-a{display:flex;gap:8px;margin-top:8px;}
+/* Top-Prioritäten + Verteilung */
+.pr-top,.pr-dist{background:var(--bg1);border:1px solid var(--bg3);border-radius:14px;padding:12px;margin-bottom:12px;}
+.pr-trow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;cursor:pointer;min-height:36px;}
+.pr-trow:hover,.pr-trow.hl{background:var(--bg2);}
+.pr-rk{width:18px;text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--t2);}
+.pr-tdot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;font-family:'DM Mono',monospace;color:#fff;flex-shrink:0;}
+.pr-tdot.q1{background:var(--q1);}.pr-tdot.q2{background:var(--q2);}.pr-tdot.q3{background:var(--q3);color:#241a00;}.pr-tdot.q4{background:var(--q4);color:#04210f;}
+.pr-ttl{flex:1;min-width:0;font-size:13px;color:var(--t0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pr-qn2{font-family:'DM Mono',monospace;font-size:12px;font-weight:800;}
+.pr-qn2.q1{color:var(--q1);}.pr-qn2.q2{color:var(--q2);}.pr-qn2.q3{color:var(--q3);}.pr-qn2.q4{color:var(--q4);}
+.pr-brow{display:grid;grid-template-columns:110px 34px 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:12px;}
+.pr-bl{color:var(--t1);}
+.pr-bv{font-family:'DM Mono',monospace;font-weight:700;text-align:right;}
+.pr-bt{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden;}
+.pr-bt i{display:block;height:100%;border-radius:5px;background:var(--bc);}
+.q1{--bc:var(--q1);}.q2{--bc:var(--q2);}.q3{--bc:var(--q3);}.q4{--bc:var(--q4);}.k2{--bc:var(--acc);}.k3{--bc:var(--q1);}
+.pr-bv.q1{color:var(--q1);}.pr-bv.q2{color:var(--q2);}.pr-bv.q3{color:var(--q3);}.pr-bv.q4{color:var(--q4);}.pr-bv.k2{color:var(--acc);}.pr-bv.k3{color:var(--q1);}
+.pr-note{font-size:11px;color:var(--t2);margin-top:6px;}
+/* Karten */
 .pr-card{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;min-height:46px;}
+.pr-card.work{box-shadow:inset 3px 0 0 var(--acc1);}
 .pr-card.done .pr-t{color:var(--t2);text-decoration:line-through;}
 .pr-cb{width:28px;height:28px;flex-shrink:0;border-radius:8px;border:2px solid var(--bg3);background:transparent;color:#000;font-size:14px;font-weight:800;display:grid;place-items:center;cursor:pointer;padding:0;}
 .pr-cb.on{background:var(--acc);border-color:var(--acc);}
 .pr-body{flex:1;min-width:0;}
 .pr-t{font-size:14px;color:var(--t0);line-height:1.3;overflow-wrap:anywhere;}
-.pr-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;}
-.pr-own,.pr-st,.pr-due{font-size:11px;color:var(--t2);font-family:'DM Mono',monospace;}
-.pr-own{color:var(--acc2);}
+.pr-nr{display:inline-block;min-width:20px;margin-right:6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--t2);}
+.pr-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;align-items:center;}
+.pr-own,.pr-st,.pr-due,.pr-sc{font-size:11px;color:var(--t2);font-family:'DM Mono',monospace;}
+.pr-own{color:var(--acc2);background:rgba(96,165,250,.12);border-radius:6px;padding:0 6px;}
 .pr-st{color:var(--acc1);}
 .pr-due.soon{color:var(--acc1);}
 .pr-due.late{color:var(--acc3);font-weight:600;}
+.pr-qpill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--bg2);}
+.pr-qpill.q1{color:var(--q1);background:rgba(239,68,68,.14);}.pr-qpill.q2{color:var(--q2);background:rgba(249,115,22,.14);}.pr-qpill.q3{color:var(--q3);background:rgba(234,179,8,.16);}.pr-qpill.q4{color:var(--q4);background:rgba(34,197,94,.14);}
 .pr-empty{font-size:12px;color:var(--t3);padding:6px 2px;}
 .pr-add{background:none;border:1px dashed var(--bg3);color:var(--t2);font:inherit;font-size:12px;border-radius:10px;padding:8px;width:100%;cursor:pointer;min-height:38px;}
-.pr-list .pr-lrow{display:flex;gap:8px;align-items:flex-start;}
-.pr-list .pr-lrow .pr-card{flex:1;min-width:0;}
-.pr-pill{font-family:'DM Mono',monospace;font-size:11px;font-weight:700;border-radius:8px;padding:4px 7px;margin-top:10px;min-width:30px;text-align:center;background:var(--bg2);}
-.pr-pill.q1{color:var(--q1);}.pr-pill.q2{color:var(--q2);}.pr-pill.q3{color:var(--q3);}.pr-pill.q4{color:var(--q4);}
-.pr-done{margin-top:14px;}
-.pr-done summary{cursor:pointer;color:var(--t2);font-size:13px;padding:8px 2px;}
+/* Quadranten-Ansicht */
+.pr-axes{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--t2);text-align:center;margin-bottom:4px;}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.pr-box{background:var(--bg1);border:1px solid var(--bg3);border-top:3px solid var(--bc);border-radius:12px;padding:10px;min-width:0;}
+.pr-bh{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.pr-qn{font-family:'DM Mono',monospace;font-weight:700;color:var(--bc);}
+.pr-qname{font-size:14px;font-weight:700;color:var(--t0);}
+.pr-cnt{font-family:'DM Mono',monospace;font-size:12px;color:var(--t2);background:var(--bg2);border-radius:10px;padding:1px 8px;}
+.pr-sub{font-size:11px;color:var(--t2);margin:2px 0 8px;}
+/* Tabelle */
+.pr-tw{overflow-x:auto;background:var(--bg1);border:1px solid var(--bg3);border-radius:12px;}
+.pr-tbl{border-collapse:collapse;width:100%;min-width:860px;font-size:12px;}
+.pr-tbl th{text-align:left;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--t2);padding:8px;border-bottom:1px solid var(--bg3);white-space:nowrap;}
+.pr-tbl td{padding:7px 8px;border-bottom:1px solid var(--bg2);color:var(--t1);}
+.pr-tbl td.tl{color:var(--t0);min-width:200px;}
+.pr-tbl td.ta{color:var(--t2);white-space:nowrap;}
+.pr-tbl td.neg{color:var(--acc3);font-weight:700;}
+.pr-tbl tr{cursor:pointer;}
+.pr-tbl tr:hover{background:var(--bg2);}
+.pr-tbl tr.done td{color:var(--t3);text-decoration:line-through;}
+.pr-tbl tr.work td:first-child{box-shadow:inset 3px 0 0 var(--acc1);}
+.pr-sel{background:var(--bg2);border:1px solid var(--bg3);border-radius:8px;color:var(--t0);font:inherit;font-size:12px;padding:4px 6px;}
+/* Sonstiges */
+.pr-done,.pr-help{margin-top:14px;background:var(--bg1);border:1px solid var(--bg3);border-radius:12px;padding:4px 12px;}
+.pr-done summary,.pr-help summary{cursor:pointer;color:var(--t2);font-size:13px;padding:8px 0;}
+.pr-helpb{font-size:12px;color:var(--t1);line-height:1.5;padding-bottom:8px;}
+.pr-helpb p{margin:0 0 8px;}
 .pr-link{background:none;border:none;color:var(--acc2);font:inherit;font-size:12px;cursor:pointer;padding:8px 4px;}
 .pr-none{background:var(--bg1);border:1px dashed var(--bg3);border-radius:12px;padding:20px;text-align:center;color:var(--t2);font-size:13px;}
 .pr-none-b{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;}
+/* Dialog */
 .pr-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;}
-.pr-mod{background:var(--bg1);border:1px solid var(--bg3);border-radius:14px;padding:16px;width:100%;max-width:460px;max-height:92vh;overflow:auto;}
+.pr-mod{background:var(--bg1);border:1px solid var(--bg3);border-radius:14px;padding:16px;width:100%;max-width:480px;max-height:92vh;overflow:auto;}
 .pr-mh{font-size:16px;font-weight:700;color:var(--t0);margin-bottom:12px;}
 .pr-mod label{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--t2);margin-bottom:10px;}
-.pr-mod input,.pr-mod select{display:block;width:100%;margin-top:4px;background:var(--bg2);border:1px solid var(--bg3);border-radius:9px;color:var(--t0);font:inherit;font-size:15px;padding:9px 10px;min-height:42px;box-sizing:border-box;text-transform:none;letter-spacing:0;}
+.pr-mod input[type=text],.pr-mod input[type=date],.pr-mod select{display:block;width:100%;margin-top:4px;background:var(--bg2);border:1px solid var(--bg3);border-radius:9px;color:var(--t0);font:inherit;font-size:15px;padding:9px 10px;min-height:42px;box-sizing:border-box;text-transform:none;letter-spacing:0;}
 .pr-mod input.err{border-color:var(--acc3);}
+.pr-mod input[type=range]{display:block;width:100%;margin:8px 0 2px;accent-color:var(--acc);height:28px;}
+.pr-val{font-family:'DM Mono',monospace;color:var(--t0);margin-left:6px;letter-spacing:0;}
+.pr-rl{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);text-transform:none;letter-spacing:0;}
+.pr-rl i{font-style:normal;}
 .pr-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.pr-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
-.pr-qhint{font-size:12px;color:var(--acc2);margin:2px 0 12px;font-family:'DM Mono',monospace;}
+.pr-qhint{font-size:12px;font-family:'DM Mono',monospace;margin:4px 0 12px;padding:6px 10px;border-radius:8px;background:var(--bg2);border-left:4px solid var(--bc,var(--t2));color:var(--t0);}
 .pr-mb{display:flex;gap:8px;align-items:center;}
+@media (max-width:900px){.pr-main{grid-template-columns:minmax(0,1fr);}.pr-left,.pr-right{min-width:0;}}
 @media (max-width:640px){
   .pr-grid{grid-template-columns:1fr;}
   .pr-axes{display:none;}
   .pr-kpis{grid-template-columns:repeat(2,1fr);}
   .pr-row2{grid-template-columns:1fr;}
+  .pr-plot{aspect-ratio:1/1.35;}
+  .pr-zl{font-size:8.5px;letter-spacing:.4px;padding:4px 5px;}
+  .pr-chart{padding:10px 8px 6px 4px;}
+  .pr-brow{grid-template-columns:96px 30px 1fr;}
 }
 </style>
 <script id="prio-script">
-// ===== Life OS Beta: Tab "Prioritäten" (Eisenhower-Matrix) =====
-// Daten: S.prio.tasks[] = {id,title,owner,due,urgent,important,status,updated}
-// due = 'YYYY-MM-DD' oder ''; status = 'Offen' | 'In Arbeit' | 'Erledigt'
+// ===== Life OS Beta: Tab "Prioritäten" (Eisenhower-Diagramm) =====
+// Daten: S.prio = { tasks:[{id,title,owner,due,u,w,urgent,important,status,updated}], people:[...] }
+// u = Dringlichkeit 1-10, w = Wichtigkeit 1-10 (Schritt 0,5). urgent/important werden daraus abgeleitet (> 5,5).
+// due = 'YYYY-MM-DD' oder ''; status = 'Offen' | 'In Arbeit' | 'Erledigt'; owner = 'AS' oder 'AS,Karl'
 (function(){
   'use strict';
   function $(id){ return document.getElementById(id); }
   function esc(s){ return (typeof escHtml === 'function') ? escHtml(String(s == null ? '' : s)) : String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function pad(n){ return (n < 10 ? '0' : '') + n; }
   function nowIso(){ return new Date().toISOString(); }
   function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
   var STATUS = ['Offen', 'In Arbeit', 'Erledigt'];
+  var SPLIT = 5.5;
+  var DEFAULT_PEOPLE = ['AS', 'MT', 'OS', 'SS', 'Paul', 'Karl', 'Ti'];
   var Q = {
-    1: { n: 'I', name: 'Sofort erledigen', sub: 'dringend + wichtig', act: 'Sofort selbst erledigen', cls: 'q1' },
-    2: { n: 'II', name: 'Einplanen', sub: 'wichtig, nicht dringend', act: 'Fest einplanen (terminieren)', cls: 'q2' },
-    3: { n: 'III', name: 'Delegieren', sub: 'dringend, nicht wichtig', act: 'Delegieren', cls: 'q3' },
-    4: { n: 'IV', name: 'Eliminieren', sub: 'weder noch', act: 'Eliminieren / nicht tun', cls: 'q4' }
+    1: { n: 'I', name: 'Sofort erledigen', tag: 'Brennt', sub: 'dringend + wichtig', act: 'Sofort selbst erledigen', cls: 'q1' },
+    2: { n: 'II', name: 'Einplanen', tag: 'Einplanen', sub: 'wichtig, nicht dringend', act: 'Fest einplanen (terminieren)', cls: 'q2' },
+    3: { n: 'III', name: 'Delegieren', tag: 'Delegieren', sub: 'dringend, nicht wichtig', act: 'Delegieren', cls: 'q3' },
+    4: { n: 'IV', name: 'Eliminieren', tag: 'Eliminieren', sub: 'weder noch', act: 'Eliminieren / nicht tun', cls: 'q4' }
   };
   var IC_GRID = 'M4 4h16v16H4zM12 4v16M4 12h16';
 
+  // ---------- Daten ----------
   function P(){
-    if (typeof S === 'undefined' || !S) return { tasks: [] };
-    if (!S.prio || !Array.isArray(S.prio.tasks)) S.prio = { tasks: [] };
+    if (typeof S === 'undefined' || !S) return { tasks: [], people: DEFAULT_PEOPLE.slice() };
+    if (!S.prio || typeof S.prio !== 'object') S.prio = {};
+    if (!Array.isArray(S.prio.tasks)) S.prio.tasks = [];
+    if (!Array.isArray(S.prio.people) || !S.prio.people.length) S.prio.people = DEFAULT_PEOPLE.slice();
     return S.prio;
   }
   function tasks(){ return P().tasks; }
-  function quad(t){ var u = t.urgent === true || t.urgent === 'Ja', i = t.important === true || t.important === 'Ja'; return u && i ? 1 : (!u && i ? 2 : (u && !i ? 3 : 4)); }
-  function isDone(t){ return t.status === 'Erledigt'; }
+  function people(){ return P().people; }
+  function isTrue(v){ return v === true || v === 'Ja'; }
   function todayMid(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
   function daysLeft(t){
     if (!t.due) return null;
     var p = String(t.due).split('-'); if (p.length !== 3) return null;
-    var d = new Date(+p[0], +p[1] - 1, +p[2]);
-    return Math.round((d - todayMid()) / 86400000);
+    return Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - todayMid()) / 86400000);
   }
+  function derive(t){
+    var d = daysLeft(t), ur = isTrue(t.urgent), im = isTrue(t.important), u, w;
+    if (ur) u = d === null ? 7 : (d <= 7 ? 9.5 : (d <= 21 ? 8.5 : (d <= 45 ? 7.5 : 6.5)));
+    else u = d === null ? 3 : (d <= 14 ? 5 : (d <= 45 ? 4 : (d <= 90 ? 3 : 2)));
+    w = im ? 8 : 3;
+    return [u, w];
+  }
+  function normOwner(o){
+    var seen = {}, out = [];
+    String(o == null ? '' : o).split(/[,;\/]+/).forEach(function(x){
+      x = x.trim(); if (!x) return;
+      if (/^(ich|mr\.?\s?t|aaron|as)$/i.test(x)) x = 'AS';
+      if (!seen[x]){ seen[x] = 1; out.push(x); }
+    });
+    return out.join(',');
+  }
+  // Einmalige Angleichung bestehender Aufgaben (Owner "Ich" -> AS, Werte 1-10 aus Ja/Nein und Frist)
+  function normalize(){
+    var changed = false, ts = nowIso();
+    tasks().forEach(function(t){
+      var o = normOwner(t.owner);
+      if (o !== (t.owner || '')){ t.owner = o; t.updated = ts; changed = true; }
+      if (typeof t.u !== 'number' || typeof t.w !== 'number'){ var d = derive(t); t.u = d[0]; t.w = d[1]; t.updated = ts; changed = true; }
+      if (!t.id){ t.id = uid(); changed = true; }
+      if (STATUS.indexOf(t.status) < 0){ t.status = 'Offen'; changed = true; }
+    });
+    P().people.forEach(function(p, i, a){ if (p === 'Ich') a[i] = 'AS'; });
+    if (changed){ try { save(); } catch(e) {} }
+  }
+  function sc(t, k){ return typeof t[k] === 'number' ? t[k] : derive(t)[k === 'u' ? 0 : 1]; }
+  function quad(t){ var u = sc(t, 'u') > SPLIT, w = sc(t, 'w') > SPLIT; return u && w ? 1 : (!u && w ? 2 : (u && !w ? 3 : 4)); }
+  function isDone(t){ return t.status === 'Erledigt'; }
+  function nr(t){ var l = tasks(); for (var i = 0; i < l.length; i++) if (l[i] === t) return i + 1; return 0; }
   function fmtDue(t){ if (!t.due) return ''; var p = String(t.due).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : t.due; }
   function dueChip(t){
     var d = daysLeft(t); if (d === null) return '';
@@ -5650,89 +5770,212 @@ window.shImport=async function(ev){
     var txt = d < 0 ? (-d) + ' T überfällig' : (d === 0 ? 'heute' : (d === 1 ? 'morgen' : 'in ' + d + ' T'));
     return '<span class="pr-due ' + cls + '">' + esc(fmtDue(t)) + ' · ' + txt + '</span>';
   }
-  function cmp(a, b){
+  function cmpDue(a, b){
     var da = a.due || '9999-99-99', db = b.due || '9999-99-99';
     if (da !== db) return da < db ? -1 : 1;
-    return String(a.title || '').localeCompare(String(b.title || ''), 'de');
+    return (sc(b, 'u') + sc(b, 'w')) - (sc(a, 'u') + sc(a, 'w'));
   }
+  function ranked(list){ return list.slice().sort(function(a, b){ var qa = quad(a), qb = quad(b); return qa !== qb ? qa - qb : cmpDue(a, b); }); }
   function stats(){
     var all = tasks(), open = all.filter(function(t){ return !isDone(t); });
     var late = open.filter(function(t){ var d = daysLeft(t); return d !== null && d < 0; }).length;
     var foc = open.filter(function(t){ var q = quad(t); return q === 1 || q === 2; }).length;
-    return {
-      open: open.length, all: all.length,
-      doneRate: all.length ? Math.round((all.length - open.length) / all.length * 100) : 0,
-      late: late, focus: open.length ? Math.round(foc / open.length * 100) : 0
-    };
+    var by = { 1: 0, 2: 0, 3: 0, 4: 0 }; open.forEach(function(t){ by[quad(t)]++; });
+    return { open: open.length, all: all.length, doneRate: all.length ? Math.round((all.length - open.length) / all.length * 100) : 0, late: late, focus: open.length ? Math.round(foc / open.length * 100) : 0, by: by };
   }
+  function fmt1(v){ return (Math.round(v * 2) / 2).toString().replace('.', ','); }
 
   // ---------- Darstellung ----------
+  function ownerHtml(t){ return t.owner ? t.owner.split(',').map(function(o){ return '<span class="pr-own">' + esc(o) + '</span>'; }).join('') : ''; }
   function card(t){
     var done = isDone(t);
-    return '<div class="pr-card' + (done ? ' done' : '') + '" data-pr="edit" data-id="' + esc(t.id) + '">' +
+    return '<div class="pr-card' + (done ? ' done' : '') + (t.status === 'In Arbeit' ? ' work' : '') + '" data-pr="edit" data-id="' + esc(t.id) + '" data-hl="' + esc(t.id) + '">' +
       '<button class="pr-cb' + (done ? ' on' : '') + '" data-pr="tick" data-id="' + esc(t.id) + '" aria-label="' + (done ? 'Wieder öffnen' : 'Erledigt') + '">' + (done ? '✓' : '') + '</button>' +
-      '<div class="pr-body"><div class="pr-t">' + esc(t.title) + '</div>' +
-      '<div class="pr-m">' + (t.owner ? '<span class="pr-own">' + esc(t.owner) + '</span>' : '') +
-      (t.status === 'In Arbeit' ? '<span class="pr-st">In Arbeit</span>' : '') + dueChip(t) + '</div></div></div>';
-  }
-  function box(q, list){
-    var d = Q[q];
-    return '<section class="pr-box ' + d.cls + '"><div class="pr-bh"><div><span class="pr-qn">' + d.n + '</span> <span class="pr-qname">' + d.name + '</span></div>' +
-      '<span class="pr-cnt">' + list.length + '</span></div><div class="pr-sub">' + d.sub + ' · ' + d.act + '</div>' +
-      (list.length ? list.map(card).join('') : '<div class="pr-empty">Keine offenen Aufgaben</div>') +
-      '<button class="pr-add" data-pr="new" data-q="' + q + '">+ hier hinzufügen</button></section>';
+      '<div class="pr-body"><div class="pr-t"><span class="pr-nr">' + nr(t) + '</span>' + esc(t.title) + '</div>' +
+      '<div class="pr-m">' + ownerHtml(t) + (t.status === 'In Arbeit' ? '<span class="pr-st">In Arbeit</span>' : '') + dueChip(t) +
+      '<span class="pr-sc">D ' + fmt1(sc(t, 'u')) + ' · W ' + fmt1(sc(t, 'w')) + '</span></div></div></div>';
   }
   function kpis(){
     var s = stats();
-    function k(v, l, c){ return '<div class="pr-k"><div class="pr-kv' + (c ? ' ' + c : '') + '">' + v + '</div><div class="pr-kl">' + l + '</div></div>'; }
-    return '<div class="pr-kpis">' + k(s.open, 'offen') + k(s.doneRate + ' %', 'erledigt') + k(s.late, 'überfällig', s.late ? 'bad' : '') + k(s.focus + ' %', 'Fokus (I + II)') + '</div>';
+    function k(v, l, sub, c){ return '<div class="pr-k ' + c + '"><div class="pr-kl">' + l + '</div><div class="pr-kv">' + v + '</div><div class="pr-ks">' + sub + '</div></div>'; }
+    return '<div class="pr-kpis">' + k(s.open, 'Offene Aufgaben', 'aktiv in Bearbeitung', 'k1') + k(s.doneRate + ' %', 'Erledigt-Quote', 'aller erfassten Aufgaben', 'k2') +
+      k(s.late, 'Überfällig', 'Fälligkeit überschritten', 'k3' + (s.late ? ' bad' : '')) + k(s.focus + ' %', 'Fokus-Quote', 'Anteil wichtiger Aufgaben', 'k4') + '</div>';
+  }
+  function chart(open){
+    var h = '<div class="pr-chart"><div class="pr-ylab"><span>Wichtigkeit</span><i class="pr-arr-up"></i></div><div class="pr-plotwrap"><div class="pr-plot" id="pr-plot">';
+    [[2, 'tl'], [1, 'tr'], [4, 'bl'], [3, 'br']].forEach(function(z){ h += '<div class="pr-zone ' + Q[z[0]].cls + ' ' + z[1] + '"><span class="pr-zl">' + Q[z[0]].n + ' · ' + Q[z[0]].tag + '</span></div>'; });
+    for (var i = 1; i <= 10; i++){
+      var p = (i - 1) / 9 * 100;
+      h += '<span class="pr-tx" style="left:' + p + '%">' + i + '</span><span class="pr-ty" style="bottom:' + p + '%">' + i + '</span>';
+    }
+    open.forEach(function(t){
+      var q = quad(t), d = daysLeft(t), late = d !== null && d < 0;
+      h += '<div class="pr-dot ' + Q[q].cls + (late ? ' late' : '') + (window._prSel === t.id ? ' sel' : '') + '" data-id="' + esc(t.id) + '" data-hl="' + esc(t.id) + '" data-u="' + sc(t, 'u') + '" data-w="' + sc(t, 'w') + '" title="' + esc(t.title) + ' (D ' + fmt1(sc(t, 'u')) + ' · W ' + fmt1(sc(t, 'w')) + ')">' + nr(t) + '</div>';
+    });
+    h += '</div><div class="pr-xlab"><span>Dringlichkeit</span><i class="pr-arr-r"></i></div></div></div>';
+    return h;
+  }
+  function callout(){
+    var t = window._prSel ? find(window._prSel) : null; if (!t || isDone(t)) return '';
+    var q = quad(t);
+    return '<div class="pr-call ' + Q[q].cls + '"><div class="pr-call-t"><span class="pr-nr">' + nr(t) + '</span>' + esc(t.title) + '</div><div class="pr-m"><span class="pr-qpill ' + Q[q].cls + '">' + Q[q].n + ' · ' + Q[q].tag + '</span>' + ownerHtml(t) + dueChip(t) + '<span class="pr-sc">Dringlichkeit ' + fmt1(sc(t, 'u')) + ' · Wichtigkeit ' + fmt1(sc(t, 'w')) + '</span></div><div class="pr-call-a"><button class="pr-btn" data-pr="edit" data-id="' + esc(t.id) + '">Bearbeiten</button><button class="pr-btn alt" data-pr="tick" data-id="' + esc(t.id) + '">Erledigt</button></div></div>';
+  }
+  function topList(open){
+    var r = ranked(open).slice(0, 10);
+    return '<div class="pr-top"><div class="pr-sh">Top-Prioritäten</div>' + (r.length ? r.map(function(t, i){
+      var q = quad(t);
+      return '<div class="pr-trow" data-pr="edit" data-id="' + esc(t.id) + '" data-hl="' + esc(t.id) + '"><span class="pr-rk">' + (i + 1) + '</span><span class="pr-tdot ' + Q[q].cls + '">' + nr(t) + '</span><span class="pr-ttl">' + esc(t.title) + '</span><span class="pr-qn2 ' + Q[q].cls + '">' + Q[q].n + '</span></div>';
+    }).join('') : '<div class="pr-empty">Keine offenen Aufgaben</div>') + '</div>';
+  }
+  function dist(){
+    var s = stats(), mx = Math.max(1, s.by[1], s.by[2], s.by[3], s.by[4]);
+    function bar(label, val, pct, cls, txt){ return '<div class="pr-brow"><span class="pr-bl">' + label + '</span><span class="pr-bv ' + cls + '">' + txt + '</span><span class="pr-bt"><i class="' + cls + '" style="width:' + Math.max(pct, 0) + '%"></i></span></div>'; }
+    return '<div class="pr-dist"><div class="pr-sh">Verteilung &amp; Fortschritt</div>' +
+      [1, 2, 3, 4].map(function(q){ return bar(Q[q].n + ' · ' + Q[q].tag, s.by[q], s.by[q] / mx * 100, Q[q].cls, s.by[q]); }).join('') +
+      bar('Erledigt-Quote', s.doneRate, s.doneRate, 'k2', s.doneRate + ' %') + bar('Überfällig', s.late, s.open ? s.late / s.open * 100 : 0, 'k3', s.late) +
+      '<div class="pr-note">Balken = Anzahl aktiver Aufgaben je Quadrant</div></div>';
+  }
+  function legend(){
+    return '<details class="pr-help"><summary>Lesehilfe &amp; Anleitung</summary><div class="pr-helpb">' +
+      '<p><b>So liest du das Diagramm:</b> Nach rechts steigt die Dringlichkeit, nach oben die Wichtigkeit (jeweils 1 bis 10). Jede Aufgabe ist ein nummerierter Punkt. Du kannst Punkte mit dem Finger oder der Maus verschieben, dann ändern sich die Werte.</p>' +
+      '<p><span class="pr-qpill q1">I · Brennt</span> dringend und wichtig: sofort selbst erledigen. <span class="pr-qpill q2">II · Einplanen</span> wichtig, nicht dringend: fest einplanen. <span class="pr-qpill q3">III · Delegieren</span> dringend, nicht wichtig: abgeben. <span class="pr-qpill q4">IV · Eliminieren</span> weder noch: streichen. Die Grenze liegt bei 5,5.</p>' +
+      '<p>Je weiter rechts oben ein Punkt liegt, desto kräftiger ist die Zone gefärbt. Roter Rand am Punkt = Frist überschritten. Erledigte Aufgaben verschwinden aus Diagramm und Kennzahlen, bleiben aber unter „Erledigt“. Faustregel: Quadrant I klein halten und Zeit in Quadrant II investieren.</p></div></details>';
+  }
+  function box(q, list){
+    var d = Q[q];
+    return '<section class="pr-box ' + d.cls + '"><div class="pr-bh"><div><span class="pr-qn">' + d.n + '</span> <span class="pr-qname">' + d.name + '</span></div><span class="pr-cnt">' + list.length + ' Aufg.</span></div><div class="pr-sub">' + d.sub + ' · ' + d.act + '</div>' +
+      (list.length ? list.map(card).join('') : '<div class="pr-empty">Keine offenen Aufgaben</div>') + '<button class="pr-add" data-pr="new" data-q="' + q + '">+ hier hinzufügen</button></section>';
+  }
+  function table(){
+    var rows = tasks().map(function(t){ return t; });
+    return '<div class="pr-tw"><table class="pr-tbl"><thead><tr><th>Nr</th><th>Aufgabe</th><th>Verantwortlich</th><th>Fälligkeit</th><th>Dring.</th><th>Wicht.</th><th>Status</th><th>Quadrant</th><th>Maßnahme</th><th>Resttage</th></tr></thead><tbody>' +
+      rows.map(function(t){
+        var q = quad(t), d = daysLeft(t);
+        return '<tr class="' + (isDone(t) ? 'done ' : '') + (t.status === 'In Arbeit' ? 'work' : '') + '" data-pr="edit" data-id="' + esc(t.id) + '" data-hl="' + esc(t.id) + '"><td>' + nr(t) + '</td><td class="tl">' + esc(t.title) + '</td><td>' + esc((t.owner || '').replace(/,/g, ', ')) + '</td><td>' + esc(fmtDue(t)) + '</td><td>' + fmt1(sc(t, 'u')) + '</td><td>' + fmt1(sc(t, 'w')) + '</td>' +
+          '<td><select class="pr-sel" data-pr-st="' + esc(t.id) + '">' + STATUS.map(function(s){ return '<option' + (s === t.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></td>' +
+          '<td><span class="pr-qpill ' + Q[q].cls + '">' + Q[q].n + '</span></td><td class="ta">' + Q[q].act + '</td><td class="' + (d !== null && d < 0 && !isDone(t) ? 'neg' : '') + '">' + (d === null ? '' : d) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
   function render(){
     var el = $('panel-prio'); if (!el) return;
-    var all = tasks(), view = window._prView || 'matrix';
-    var open = all.filter(function(t){ return !isDone(t); }), done = all.filter(isDone).sort(cmp);
-    var h = '<div class="pr-head"><div><div class="pr-h1">Prioritäten</div><div class="pr-h2">Eisenhower-Matrix · Dringlichkeit und Wichtigkeit</div></div>' +
-      '<div class="pr-tools"><div class="pr-seg"><button class="' + (view === 'matrix' ? 'on' : '') + '" data-pr="view" data-v="matrix">Matrix</button><button class="' + (view === 'liste' ? 'on' : '') + '" data-pr="view" data-v="liste">Liste</button></div>' +
+    normalize();
+    var all = tasks(), view = window._prView || 'chart';
+    var open = all.filter(function(t){ return !isDone(t); }), done = all.filter(isDone).sort(cmpDue);
+    var h = '<div class="pr-head"><div><div class="pr-h1">Prioritäten-Cockpit</div><div class="pr-h2">Eisenhower-Zeitmanagement · Aufgaben nach Dringlichkeit und Wichtigkeit steuern</div></div>' +
+      '<div class="pr-tools"><div class="pr-seg">' + [['chart', 'Diagramm'], ['matrix', 'Quadranten'], ['table', 'Tabelle']].map(function(v){ return '<button class="' + (view === v[0] ? 'on' : '') + '" data-pr="view" data-v="' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</div>' +
       '<button class="pr-btn" data-pr="new" data-q="0">+ Aufgabe</button></div></div>';
     h += kpis();
     if (!all.length){
-      h += '<div class="pr-none"><div>Noch keine Aufgaben. Lege die erste an oder lade die Entwurfsliste aus der Besprechung mit SS.</div>' +
-        '<div class="pr-none-b"><button class="pr-btn" data-pr="new" data-q="0">+ Aufgabe</button><button class="pr-btn alt" data-pr="seed">Entwurfsliste laden</button></div></div>';
+      h += '<div class="pr-none"><div>Noch keine Aufgaben. Lege die erste an oder lade die Entwurfsliste aus der Besprechung mit SS.</div><div class="pr-none-b"><button class="pr-btn" data-pr="new" data-q="0">+ Aufgabe</button><button class="pr-btn alt" data-pr="seed">Entwurfsliste laden</button></div></div>';
+    } else if (view === 'chart'){
+      h += '<div class="pr-main"><div class="pr-left">' + chart(open) + callout() + '<div class="pr-hint">Punkte verschieben: Dringlichkeit nach rechts, Wichtigkeit nach oben. Bei Überlappung sind Punkte leicht versetzt.</div></div><div class="pr-right">' + topList(open) + dist() + '</div></div>';
     } else if (view === 'matrix'){
-      var g = { 1: [], 2: [], 3: [], 4: [] };
-      open.forEach(function(t){ g[quad(t)].push(t); });
-      for (var k in g) g[k].sort(cmp);
-      h += '<div class="pr-axes"><span>dringend</span><span>nicht dringend</span></div>';
-      h += '<div class="pr-grid">' + box(1, g[1]) + box(2, g[2]) + box(3, g[3]) + box(4, g[4]) + '</div>';
+      var g = { 1: [], 2: [], 3: [], 4: [] }; open.forEach(function(t){ g[quad(t)].push(t); }); for (var k in g) g[k].sort(cmpDue);
+      h += '<div class="pr-axes"><span>dringend</span><span>nicht dringend</span></div><div class="pr-grid">' + box(1, g[1]) + box(2, g[2]) + box(3, g[3]) + box(4, g[4]) + '</div>' + dist();
     } else {
-      var rows = open.slice().sort(function(a, b){ var qa = quad(a), qb = quad(b); return qa !== qb ? qa - qb : cmp(a, b); });
-      h += '<div class="pr-list">' + (rows.length ? rows.map(function(t){ var q = quad(t); return '<div class="pr-lrow">' + '<span class="pr-pill ' + Q[q].cls + '">' + Q[q].n + '</span>' + card(t) + '</div>'; }).join('') : '<div class="pr-empty">Keine offenen Aufgaben</div>') + '</div>';
+      h += table();
     }
-    if (done.length){
-      h += '<details class="pr-done"><summary>Erledigt (' + done.length + ')</summary>' + done.map(card).join('') + '<button class="pr-link" data-pr="purge">Erledigte endgültig entfernen</button></details>';
-    }
+    if (view !== 'table' && done.length) h += '<details class="pr-done"><summary>Erledigt (' + done.length + ')</summary>' + done.map(card).join('') + '<button class="pr-link" data-pr="purge">Erledigte endgültig entfernen</button></details>';
+    h += legend();
     el.innerHTML = h;
+    requestAnimationFrame(layoutChart);
+  }
+
+  // ---------- Diagramm: Positionen, Überlappung, Ziehen ----------
+  function layoutChart(){
+    var plot = $('pr-plot'); if (!plot) return;
+    var W = plot.clientWidth, H = plot.clientHeight; if (!W || !H) return;
+    var els = Array.prototype.slice.call(plot.querySelectorAll('.pr-dot'));
+    var R = W < 420 ? 12 : 14, pts = els.map(function(el, i){
+      var u = +el.dataset.u, w = +el.dataset.w, x = (u - 1) / 9 * W, y = H - (w - 1) / 9 * H;
+      return { el: el, i: i, x: x, y: y, ox: x, oy: y };
+    });
+    var min = 2 * R + 2, maxOff = 3 * R;
+    for (var pass = 0; pass < 120; pass++){
+      var moved = false;
+      for (var a = 0; a < pts.length; a++) for (var b = a + 1; b < pts.length; b++){
+        var A = pts[a], B = pts[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < min){
+          if (d < 0.01){ var ang = (b * 2.399963); dx = Math.cos(ang); dy = Math.sin(ang); d = 1; }
+          var push = (min - d) / 2, ux = dx / d, uy = dy / d;
+          A.x -= ux * push; A.y -= uy * push; B.x += ux * push; B.y += uy * push; moved = true;
+        }
+      }
+      pts.forEach(function(p){
+        var ddx = p.x - p.ox, ddy = p.y - p.oy, dd = Math.sqrt(ddx * ddx + ddy * ddy);
+        if (dd > maxOff){ p.x = p.ox + ddx / dd * maxOff; p.y = p.oy + ddy / dd * maxOff; }
+        p.x = Math.min(W - R, Math.max(R, p.x)); p.y = Math.min(H - R, Math.max(R, p.y));
+      });
+      if (!moved) break;
+    }
+    pts.forEach(function(p){ p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; bindDrag(p.el, plot); });
+    if (!plot._ro && window.ResizeObserver){ plot._ro = new ResizeObserver(function(){ clearTimeout(plot._rt); plot._rt = setTimeout(layoutChart, 60); }); plot._ro.observe(plot); }
+  }
+  function bindDrag(el, plot){
+    if (el._pr) return; el._pr = 1;
+    el.addEventListener('pointerdown', function(e){
+      if (e.button != null && e.button > 0) return;
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      var sx = e.clientX, sy = e.clientY, moved = false, id = el.dataset.id, last = null;
+      el.classList.add('drag');
+      function pos(ev){
+        var r = plot.getBoundingClientRect(), x = Math.min(r.width, Math.max(0, ev.clientX - r.left)), y = Math.min(r.height, Math.max(0, ev.clientY - r.top));
+        var u = 1 + x / r.width * 9, w = 1 + (r.height - y) / r.height * 9;
+        return { x: x, y: y, u: Math.min(10, Math.max(1, Math.round(u * 2) / 2)), w: Math.min(10, Math.max(1, Math.round(w * 2) / 2)) };
+      }
+      function mv(ev){
+        if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+        moved = true; last = pos(ev); el.style.left = last.x + 'px'; el.style.top = last.y + 'px';
+      }
+      function up(ev){
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        el.classList.remove('drag');
+        if (moved && last && ev.type === 'pointerup'){
+          var t = find(id); if (t){ t.u = last.u; t.w = last.w; t.urgent = t.u > SPLIT; t.important = t.w > SPLIT; t.updated = nowIso(); window._prSel = id; persist(); return; }
+        }
+        if (!moved){ window._prSel = (window._prSel === id) ? null : id; render(); }
+        else layoutChart();
+      }
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
   }
 
   // ---------- Bearbeiten ----------
+  function ownerSelect(id, val, withEmpty){
+    var list = people().slice(); (val || '').split(',').forEach(function(v){ if (v && list.indexOf(v) < 0) list.push(v); });
+    return '<select id="' + id + '">' + (withEmpty ? '<option value="">– niemand –</option>' : '') + list.map(function(p){ return '<option' + (p === val ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '<option value="__new">+ Neue Person …</option></select>';
+  }
   function modal(t, q0){
     closeModal();
-    var isNew = !t; t = t || { id: uid(), title: '', owner: '', due: '', urgent: q0 === 1 || q0 === 3, important: q0 === 1 || q0 === 2, status: 'Offen' };
-    var u = (t.urgent === true || t.urgent === 'Ja'), i = (t.important === true || t.important === 'Ja');
-    function yn(id, v){ return '<select id="' + id + '"><option value="Ja"' + (v ? ' selected' : '') + '>Ja</option><option value="Nein"' + (!v ? ' selected' : '') + '>Nein</option></select>'; }
+    var isNew = !t;
+    var u0 = q0 === 1 || q0 === 3 ? 8 : (q0 ? 3 : 5), w0 = q0 === 1 || q0 === 2 ? 8 : (q0 ? 3 : 5);
+    t = t || { id: uid(), title: '', owner: 'AS', due: '', u: u0, w: w0, status: 'Offen' };
+    var own = (t.owner || '').split(',');
     var o = document.createElement('div'); o.id = 'pr-modal'; o.className = 'pr-ov';
     o.innerHTML = '<div class="pr-mod" role="dialog" aria-label="Aufgabe"><div class="pr-mh">' + (isNew ? 'Neue Aufgabe' : 'Aufgabe bearbeiten') + '</div>' +
       '<label>Aufgabe<input id="pr-f-title" type="text" value="' + esc(t.title) + '" placeholder="Was ist zu tun?"></label>' +
-      '<div class="pr-row2"><label>Verantwortlich<input id="pr-f-owner" type="text" value="' + esc(t.owner) + '" placeholder="z. B. Mr.T, SS, OS"></label>' +
-      '<label>Fälligkeit<input id="pr-f-due" type="date" value="' + esc(t.due) + '"></label></div>' +
-      '<div class="pr-row3"><label>Dringend?' + yn('pr-f-urg', u) + '</label><label>Wichtig?' + yn('pr-f-imp', i) + '</label>' +
-      '<label>Status<select id="pr-f-st">' + STATUS.map(function(s){ return '<option' + (s === t.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="pr-row2"><label>Verantwortlich' + ownerSelect('pr-f-own1', own[0] || 'AS', false) + '</label><label>Zusätzlich (optional)' + ownerSelect('pr-f-own2', own[1] || '', true) + '</label></div>' +
+      '<div class="pr-row2"><label>Fälligkeit<input id="pr-f-due" type="date" value="' + esc(t.due) + '"></label><label>Status<select id="pr-f-st">' + STATUS.map(function(s){ return '<option' + (s === t.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label></div>' +
+      '<label>Dringlichkeit <b class="pr-val" id="pr-v-u"></b><input id="pr-f-u" type="range" min="1" max="10" step="0.5" value="' + sc(t, 'u') + '"><span class="pr-rl"><i>1 hat Zeit</i><i>10 sofort</i></span></label>' +
+      '<label>Wichtigkeit <b class="pr-val" id="pr-v-w"></b><input id="pr-f-w" type="range" min="1" max="10" step="0.5" value="' + sc(t, 'w') + '"><span class="pr-rl"><i>1 unwichtig</i><i>10 sehr wichtig</i></span></label>' +
       '<div class="pr-qhint" id="pr-f-q"></div>' +
-      '<div class="pr-mb">' + (isNew ? '' : '<button class="pr-btn danger" data-pr="del" data-id="' + esc(t.id) + '">Löschen</button>') +
-      '<span style="flex:1"></span><button class="pr-btn alt" data-pr="cancel">Abbrechen</button><button class="pr-btn" data-pr="save" data-id="' + esc(t.id) + '" data-new="' + (isNew ? 1 : 0) + '">Speichern</button></div></div>';
+      '<div class="pr-mb">' + (isNew ? '' : '<button class="pr-btn danger" data-pr="del" data-id="' + esc(t.id) + '">Löschen</button>') + '<span style="flex:1"></span><button class="pr-btn alt" data-pr="cancel">Abbrechen</button><button class="pr-btn" data-pr="save" data-id="' + esc(t.id) + '" data-new="' + (isNew ? 1 : 0) + '">Speichern</button></div></div>';
     document.body.appendChild(o);
-    function hint(){ var q = quad({ urgent: $('pr-f-urg').value === 'Ja', important: $('pr-f-imp').value === 'Ja' }); $('pr-f-q').textContent = 'Quadrant ' + Q[q].n + ' · ' + Q[q].act; }
-    $('pr-f-urg').onchange = hint; $('pr-f-imp').onchange = hint; hint();
+    function hint(){
+      var u = +$('pr-f-u').value, w = +$('pr-f-w').value; $('pr-v-u').textContent = fmt1(u) + ' / 10'; $('pr-v-w').textContent = fmt1(w) + ' / 10';
+      var q = quad({ u: u, w: w }); var e = $('pr-f-q'); e.className = 'pr-qhint ' + Q[q].cls; e.textContent = 'Zone ' + Q[q].n + ' · ' + Q[q].tag + ' – ' + Q[q].act;
+    }
+    $('pr-f-u').oninput = hint; $('pr-f-w').oninput = hint; hint();
+    ['pr-f-own1', 'pr-f-own2'].forEach(function(id){
+      var s = $(id), prev = s.value;
+      s.onchange = function(){
+        if (s.value === '__new'){
+          var n = prompt('Name der neuen Person:'); n = n ? n.trim() : '';
+          if (n){ if (people().indexOf(n) < 0) P().people.push(n); var op = document.createElement('option'); op.textContent = n; s.insertBefore(op, s.lastChild); ['pr-f-own1', 'pr-f-own2'].forEach(function(i2){ var o2 = $(i2); if (o2 !== s && ![].some.call(o2.options, function(x){ return x.value === n || x.text === n; })){ var e2 = document.createElement('option'); e2.textContent = n; o2.insertBefore(e2, o2.lastChild); } }); s.value = n; prev = n; }
+          else s.value = prev;
+        } else prev = s.value;
+      };
+    });
     setTimeout(function(){ var f = $('pr-f-title'); if (f && isNew) f.focus(); }, 50);
   }
   function closeModal(){ var m = $('pr-modal'); if (m) m.remove(); }
@@ -5742,29 +5985,32 @@ window.shImport=async function(ev){
     var title = $('pr-f-title').value.trim();
     if (!title){ $('pr-f-title').focus(); $('pr-f-title').classList.add('err'); return; }
     var t = isNew ? { id: id } : find(id); if (!t) return;
-    t.title = title; t.owner = $('pr-f-owner').value.trim(); t.due = $('pr-f-due').value || '';
-    t.urgent = $('pr-f-urg').value === 'Ja'; t.important = $('pr-f-imp').value === 'Ja'; t.status = $('pr-f-st').value; t.updated = nowIso();
+    var o1 = $('pr-f-own1').value, o2 = $('pr-f-own2').value;
+    t.title = title; t.owner = normOwner([o1, o2].filter(function(x){ return x && x !== '__new'; }).join(','));
+    t.due = $('pr-f-due').value || ''; t.u = +$('pr-f-u').value; t.w = +$('pr-f-w').value;
+    t.urgent = t.u > SPLIT; t.important = t.w > SPLIT; t.status = $('pr-f-st').value; t.updated = nowIso();
     if (isNew) tasks().push(t);
-    closeModal(); persist();
+    window._prSel = t.id; closeModal(); persist();
   }
 
-  // ---------- Entwurfsliste (aus der Besprechung, nur auf Knopfdruck) ----------
+  // ---------- Entwurfsliste (nur auf Knopfdruck) ----------
   var SEED = [
     ['Life-OS-Manifest „v16“ aufräumen', 'SS', '', 0, 0], ['Watch-App', 'SS', '', 0, 0], ['Android-Widget', 'SS', '', 0, 0], ['Heartbeats für MT, Paul und TI', 'SS', '', 0, 0],
     ['Tagesaufgaben vom 07.12. beantworten (Mama, Justin, Beck, Lappen, Faruk)', 'OS', '', 1, 0], ['WhatsApp „Stroh“ vom 08.12. beantworten', 'OS', '', 1, 0], ['Pauls Entwürfe zur Freigabe prüfen', 'Paul', '', 1, 0],
-    ['WhatsApp-Dauerlösung entscheiden und umsetzen', 'SS', '', 0, 1], ['Cloud-Speicher-Migration (erst nach deinem Go)', 'Mr.T', '', 0, 1], ['Hub-Abgleich mit dem Google Sheet', 'SS', '', 0, 1], ['Shopify-Produktbilder', 'SS', '', 0, 1], ['Abo-Liste fürs Finanzmeeting durchgehen', 'Mr.T', '', 0, 1],
-    ['PC-Energieeinstellungen anpassen', 'SS', '', 1, 1], ['ElevenLabs-Schlüssel und GitHub-Token widerrufen', 'Mr.T', '', 1, 1], ['Mail zum Steuer-Jahresende', 'Mr.T', '', 1, 1], ['Papierkorb leeren oder retten (Frist)', 'Mr.T', '2027-01-02', 1, 1], ['Adyen-Auszahlungskonto für Kleinanzeigen', 'Mr.T', '', 1, 1], ['Xbox-360-Controller versenden', 'Mr.T', '2026-12-09', 1, 1]
+    ['WhatsApp-Dauerlösung entscheiden und umsetzen', 'SS', '', 0, 1], ['Cloud-Speicher-Migration (erst nach deinem Go)', 'AS', '', 0, 1], ['Hub-Abgleich mit dem Google Sheet', 'SS', '', 0, 1], ['Shopify-Produktbilder', 'SS', '', 0, 1], ['Abo-Liste fürs Finanzmeeting durchgehen', 'AS', '', 0, 1],
+    ['PC-Energieeinstellungen anpassen', 'SS', '', 1, 1], ['ElevenLabs-Schlüssel und GitHub-Token widerrufen', 'AS', '', 1, 1], ['Mail zum Steuer-Jahresende', 'AS', '', 1, 1], ['Papierkorb leeren oder retten (Frist)', 'AS', '2027-01-02', 1, 1], ['Adyen-Auszahlungskonto für Kleinanzeigen', 'AS', '', 1, 1], ['Xbox-360-Controller versenden', 'AS', '2026-12-09', 1, 1]
   ];
   function seed(){
     if (tasks().length && !confirm('Es gibt schon Aufgaben. Die Entwurfsliste trotzdem dazuladen?')) return;
     var ts = nowIso();
-    SEED.forEach(function(r, n){ tasks().push({ id: 'seed' + (n + 1), title: r[0], owner: r[1], due: r[2], urgent: !!r[3], important: !!r[4], status: 'Offen', updated: ts }); });
+    SEED.forEach(function(r, n){ var t = { id: 'seed' + (n + 1) + (tasks().length ? '-' + Date.now().toString(36) : ''), title: r[0], owner: r[1], due: r[2], urgent: !!r[3], important: !!r[4], status: 'Offen', updated: ts }; var d = derive(t); t.u = d[0]; t.w = d[1]; tasks().push(t); });
     persist();
   }
 
   // ---------- Klicks ----------
   document.addEventListener('click', function(e){
     var el = e.target.closest && e.target.closest('[data-pr]'); if (!el) return;
+    if (e.target.closest && e.target.closest('select')) return;
     var a = el.dataset.pr, id = el.dataset.id, t;
     if (a === 'tick'){ e.stopPropagation(); t = find(id); if (t){ t.status = isDone(t) ? 'Offen' : 'Erledigt'; t.updated = nowIso(); persist(); } return; }
     if (a === 'edit'){ t = find(id); if (t) modal(t); return; }
@@ -5772,9 +6018,19 @@ window.shImport=async function(ev){
     if (a === 'view'){ window._prView = el.dataset.v; render(); return; }
     if (a === 'cancel'){ closeModal(); return; }
     if (a === 'save'){ saveForm(id, el.dataset.new === '1'); return; }
-    if (a === 'del'){ t = find(id); if (t && confirm('„' + t.title + '“ löschen?')){ P().tasks = tasks().filter(function(x){ return x.id !== id; }); closeModal(); persist(); } return; }
+    if (a === 'del'){ t = find(id); if (t && confirm('„' + t.title + '“ löschen?')){ P().tasks = tasks().filter(function(x){ return x.id !== id; }); window._prSel = null; closeModal(); persist(); } return; }
     if (a === 'seed'){ seed(); return; }
     if (a === 'purge'){ if (confirm('Alle erledigten Aufgaben endgültig entfernen?')){ P().tasks = tasks().filter(function(x){ return !isDone(x); }); persist(); } return; }
+  });
+  document.addEventListener('change', function(e){
+    var s = e.target; if (!s || !s.dataset || !s.dataset.prSt) return;
+    var t = find(s.dataset.prSt); if (t){ t.status = s.value; t.updated = nowIso(); persist(); }
+  });
+  document.addEventListener('mouseover', function(e){
+    var h = e.target.closest && e.target.closest('[data-hl]'); var id = h ? h.dataset.hl : null;
+    if (window._prHl === id) return; window._prHl = id;
+    document.querySelectorAll('.pr-dot.hl,.pr-trow.hl').forEach(function(x){ x.classList.remove('hl'); });
+    if (id) document.querySelectorAll('.pr-dot[data-id="' + id + '"],.pr-trow[data-id="' + id + '"]').forEach(function(x){ x.classList.add('hl'); });
   });
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') closeModal();
@@ -5805,7 +6061,7 @@ window.shImport=async function(ev){
     var _rp = window.renderPanel;
     window.renderPanel = function(id){ var r = _rp.apply(this, arguments); if (id === 'prio') render(); return r; };
   }
-  function init(){ mount(); var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio') render(); }
+  function init(){ mount(); var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   setTimeout(init, 1500);
   document.addEventListener('visibilitychange', function(){ if (!document.hidden){ var a = document.querySelector('.panel.active'); if (a && a.id === 'panel-prio' && !$('pr-modal')) render(); } });
