@@ -1247,6 +1247,10 @@ async function loadAllState() {
   try {
     const rec = await db.state.get(_sk);
     if (rec && rec.data) { stored = rec.data; _hadRec = true; }
+    const _off = _offenLesen();
+    if (_off) { stored = _fuehreZusammen(_off.basis, _off.mein, rec && rec.data ? rec.data : _off.basis); _hadRec = true; }
+    _merkeBasis(rec && rec.data ? rec.data : (_off ? _off.basis : {}));
+    if (_off) setTimeout(save, 1500);
   } catch(e) {
     try { const raw = localStorage.getItem('lifeos_v17_state'); if (raw) stored = JSON.parse(raw); } catch(e2) {}
   }
@@ -1281,29 +1285,103 @@ function _getFokusTasks() {
 
 // === MODULE 4: SAVE (ASYNC + DEBOUNCE + BROADCAST) ===
 let _saveTimer = null;
+// Schutz gegen veraltete Geraete (28.12.2026): Ein Geraet, das laenger zu war, hat beim Oeffnen seinen alten Stand
+// ueber den neuen in der Cloud geschrieben. Jetzt gilt: erst den neuesten Stand holen, dann speichern, Unterschiede zusammenfuehren.
+let _basis = null, _basisStempel = '', _frischAm = 0, _holtGerade = null, _offenTimer = null;
+const _kopie = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+function _gleich(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => _gleich(x, b[i]));
+  const k = Object.keys(a).filter(x => a[x] !== undefined), l = Object.keys(b).filter(x => b[x] !== undefined);
+  return k.length === l.length && k.every(x => _gleich(a[x], b[x]));
+}
+function _schluessel(l) {   // Listen, deren Eintraege eindeutig erkennbar sind
+  if (!Array.isArray(l) || !l.length || !l.every(x => x && typeof x === 'object' && !Array.isArray(x))) return null;
+  for (const f of ['id', 'date']) { const w = l.map(x => x[f]); if (w.every(x => x !== undefined && x !== null && x !== '') && new Set(w.map(String)).size === w.length) return f; }
+  return null;
+}
+// Drei-Wege-Zusammenfuehrung: b = gemeinsamer Ausgangsstand, m = dieses Geraet, t = Cloud. Aenderungen beider Seiten bleiben, bei echtem Widerspruch gilt m.
+function _fuehreZusammen(b, m, t) {
+  if (_gleich(m, b) || _gleich(m, t)) return _kopie(t);
+  if (_gleich(t, b)) return _kopie(m);
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (obj(m) && obj(t)) {
+    const bb = obj(b) ? b : {}, o = {};
+    for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const w = _fuehreZusammen(bb[k], m[k], t[k]); if (w !== undefined) o[k] = w; }
+    return o;
+  }
+  if (Array.isArray(m) && Array.isArray(t)) {
+    const f = _schluessel(m.length ? m : t), g = _schluessel(t.length ? t : m);
+    if (f && f === g && (!b || !b.length || _schluessel(b) === f)) {
+      const mb = new Map((b || []).map(x => [String(x[f]), x])), mm = new Map(m.map(x => [String(x[f]), x])), mt = new Map(t.map(x => [String(x[f]), x])), o = [];
+      const eigen = !_gleich((b || []).map(x => String(x[f])), m.map(x => String(x[f]))), folge = eigen ? [...mm.keys(), ...[...mt.keys()].filter(k => !mm.has(k))] : [...mt.keys(), ...[...mm.keys()].filter(k => !mt.has(k))];
+      for (const k of folge) { const w = _fuehreZusammen(mb.get(k), mm.get(k), mt.get(k)); if (w !== undefined) o.push(w); }
+      return o;
+    }
+  }
+  return _kopie(m);
+}
+function _merkeBasis(d) { _basis = _kopie(d || {}); _basisStempel = (d && d.meta && d.meta.updatedAt) || ''; }
+function _angemeldet() { try { const u = db.cloud && db.cloud.currentUser && db.cloud.currentUser.value; return !!(u && u.isLoggedIn); } catch (e) { return false; } }
+function _live() { try { const z = db.cloud.syncState.value; return !!(z && z.phase === 'in-sync' && z.status === 'connected'); } catch (e) { return false; } }
+// true, wenn der lokale Datenbankstand sicher dem neuesten der Cloud entspricht
+async function _frisch(warteMs) {
+  if (typeof db === 'undefined' || !db.cloud) return true;
+  if (!_angemeldet()) return typeof userReady === 'function' ? !window._uKey && !localStorage.getItem('lifeos-ukey') : true;   // angemeldet gewesen, Anmeldung noch nicht geladen: warten
+  if (_frischAm && Date.now() - _frischAm < (_live() ? 600000 : 20000)) return true;
+  if (!_holtGerade) _holtGerade = db.cloud.sync({ purpose: 'pull', wait: true }).then(() => { _frischAm = Date.now(); return true; }, () => false).then(x => { _holtGerade = null; return x; });
+  return Promise.race([_holtGerade, new Promise(r => setTimeout(() => r(false), warteMs || 10000))]);
+}
+function _offenMerken() { try { localStorage.setItem('lifeos_offen', JSON.stringify({ key: stateKey(), basis: _basis, stempel: _basisStempel, mein: S })); } catch (e) {} }
+function _offenLesen() { try { const o = JSON.parse(localStorage.getItem('lifeos_offen') || 'null'); return o && o.mein && o.key === stateKey() ? o : null; } catch (e) { return null; } }
+function _neuZeichnen() { const a = document.querySelector('.nav-item.active') || document.querySelector('.nav-btn.active'); try { renderPanel(a && a.dataset.panel ? a.dataset.panel : 'heute'); } catch (e) {} }
 async function save() {
   clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(async () => {
+  _saveTimer = setTimeout(_speichern, 300);
+}
+let _speichertGerade = false, _nochmal = false;
+async function _speichern() {
+  if (_speichertGerade) { _nochmal = true; return; }
+  _speichertGerade = true;
+  try {
     const _src = window._lifeosSaveSource || 'browser';
     window._lifeosSaveSource = 'browser';
+    if (!S.meta) S.meta = {};
+    if (typeof userReady === 'function' && !userReady()) { window._savePending = true; try { localStorage.setItem('lifeos_v17_state', JSON.stringify(S)); } catch (e) {} return; }
+    const key = typeof stateKey === 'function' ? stateKey() : 'main';
+    if (!(await _frisch())) {   // keine Verbindung: hier merken und spaeter zusammenfuehren, nie blind in die Cloud
+      _offenMerken(); clearTimeout(_offenTimer); _offenTimer = setTimeout(_speichern, 20000); return;
+    }
+    let gemischt = false;
+    try {
+      const rec = await db.state.get(key), d = rec && rec.data;
+      if (d && d.meta && d.meta.updatedAt && d.meta.updatedAt !== _basisStempel && _basis) { S = _fuehreZusammen(_basis, S, d); normalizeState(); gemischt = true; }
+    } catch (e) { console.warn('Zusammenfuehren', e); _offenMerken(); clearTimeout(_offenTimer); _offenTimer = setTimeout(_speichern, 20000); return; }
     if (!S.meta) S.meta = {};
     S.meta.updatedAt = new Date().toISOString();
     S.meta.updatedBy = _src;
     S.meta.schemaVersion = STATE_SCHEMA_VERSION;
-    try { autoArchiveCurrentDay(); } catch(e) {}
+    try { autoArchiveCurrentDay(); } catch (e) {}
     try {
-      if (typeof userReady === 'function' && !userReady()) { window._savePending = true; throw new Error('wait-login'); }
-      await db.state.put({ key: (typeof stateKey === 'function' ? stateKey() : 'main'), data: S, ts: Date.now() });
-      try { localStorage.setItem('lifeos_v17_state', JSON.stringify(S)); } catch(e3) {}
-    } catch(e) {
-      try { localStorage.setItem('lifeos_v17_state', JSON.stringify(S)); } catch(e2) {}
-    }
+      await db.state.put({ key: key, data: S, ts: Date.now() });
+      _merkeBasis(S);
+      try { localStorage.removeItem('lifeos_offen'); } catch (e) {}
+    } catch (e) { _offenMerken(); }
+    try { localStorage.setItem('lifeos_v17_state', JSON.stringify(S)); } catch (e) {}
+    if (gemischt) { _neuZeichnen(); try { showToast('☁️ Änderungen mit dem neuesten Stand zusammengeführt'); } catch (e) {} }
     if (window._syncChannel) {
-      try { window._syncChannel.postMessage({ type: 'STATE_UPDATE', ts: Date.now() }); } catch(e) {}
+      try { window._syncChannel.postMessage({ type: 'STATE_UPDATE', ts: Date.now() }); } catch (e) {}
     }
-    try { scheduleFileSync(); } catch(e) {}
-  }, 300);
+    try { scheduleFileSync(); } catch (e) {}
+  } finally {
+    _speichertGerade = false;
+    if (_nochmal) { _nochmal = false; save(); }
+  }
 }
+// War die App im Hintergrund, gilt der Stand erst nach neuem Abgleich wieder als frisch
+let _wegSeit = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { _wegSeit = Date.now(); return; } if (_wegSeit && Date.now() - _wegSeit > 30000) _frischAm = 0; });
 function saveState(){ return save(); }
 
 // ==============================
@@ -3119,7 +3197,18 @@ function resetDailyFields() {
 // Täglicher Rollover: beim Tageswechsel wird der vorherige Tag (mit seinem
 // eigenen Datum) archiviert, dann werden Tagesplan/Fitness zurückgesetzt —
 // morgens ist damit nichts vom Vortag mehr auszufüllen/löschen.
-function handleDayRollover() {
+let _wechselLaeuft = false;
+async function handleDayRollover() {
+  if (_wechselLaeuft || (S.meta && S.meta.activeDate === _dateISO())) return;
+  _wechselLaeuft = true;
+  try {
+    const da = await _frisch(12000);
+    if (da) { try { const rec = await db.state.get(stateKey()); if (rec && rec.data && rec.data.meta && rec.data.meta.updatedAt !== _basisStempel && !_offenLesen()) { await loadAllState(); normalizeState(); _neuZeichnen(); } } catch (e) {} }
+    else if (navigator.onLine !== false) { setTimeout(() => handleDayRollover().catch(() => {}), 4000); return; }   // online, aber noch kein Abgleich: gleich noch einmal
+    _tagWechseln();
+  } finally { _wechselLaeuft = false; }
+}
+function _tagWechseln() {
   const todayISO = _dateISO();
   if (!S.meta) S.meta = {};
   const lastISO = S.meta.activeDate;
@@ -3453,7 +3542,8 @@ window.cloudConnect=cloudConnect; window.updateCloudBtn=updateCloudBtn;
     try{
       var rec=await db.state.get(stateKey()); var d=rec&&rec.data;
       var mine=(S&&S.meta&&S.meta.updatedAt)||'';
-      if(d&&d.meta&&d.meta.updatedAt&&d.meta.updatedAt>mine){
+      if(d&&d.meta&&d.meta.updatedAt&&d.meta.updatedAt!==_basisStempel&&d.meta.updatedAt>mine){
+        if(_saveTimer&&_basis&&!_gleich(_basis,S)){ await _speichern(); busy=false; return; }
         await loadAllState();
         var active=document.querySelector('.nav-btn.active');
         renderPanel(active?active.dataset.panel:'heute');
@@ -3510,7 +3600,7 @@ async function initApp() {
   }
   await loadAllState();
   normalizeState();
-  try { handleDayRollover(); } catch(e) { console.warn('handleDayRollover', e); }
+  handleDayRollover().catch(e => console.warn('handleDayRollover', e));
   if (window._syncChannel) window._syncChannel.close();
   window._syncChannel = new BroadcastChannel('lifeos_sync');
   window._syncChannel.onmessage = async (ev) => {
@@ -3525,8 +3615,8 @@ async function initApp() {
   renderPanel(active ? active.dataset.panel : 'heute');
   try { await initFileSync(); } catch(e) { console.warn('initFileSync', e); }
   try {
-    setInterval(() => { try { handleDayRollover(); } catch(e) {} pollInbox(); }, 45000);
-    window.addEventListener('focus', () => { try { handleDayRollover(); } catch(e) {} pollInbox(); });
+    setInterval(() => { handleDayRollover().catch(function(){}); pollInbox(); }, 45000);
+    window.addEventListener('focus', () => { handleDayRollover().catch(function(){}); pollInbox(); });
   } catch(e) {}
 }
 document.addEventListener('DOMContentLoaded', initApp);
@@ -3647,7 +3737,7 @@ function importData(e){
   reader.onload=ev=>{
     try{
       S=JSON.parse(ev.target.result);
-      save();
+      db.state.get(stateKey()).then(function(rec){ _merkeBasis(rec&&rec.data?rec.data:{}); S.meta=S.meta||{}; save(); });
       renderPanel(document.querySelector('.nav-item.active')?.dataset.panel||'heute');
       showToast('📥 Daten importiert!');
     }catch(err){showToast('❌ Fehler beim Import!');}
